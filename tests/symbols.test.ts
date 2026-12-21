@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { ParamError } from "../src/params.js";
+import { renderSymbol, SymbolRegistry } from "../src/registry.js";
+import { BUILTIN_SYMBOLS } from "../src/symbols/index.js";
+import { isWellFormedSvg } from "../src/xml.js";
+
+const REQUIRED_IDS = [
+  "door_single",
+  "door_double",
+  "door_sliding",
+  "door_pocket",
+  "door_bifold",
+  "door_revolving",
+  "window_fixed",
+  "window_casement",
+  "window_sliding",
+  "stair_straight",
+  "stair_l",
+  "stair_u",
+  "stair_spiral",
+  "elevator",
+  "toilet",
+  "sink_single",
+  "sink_double",
+  "bathtub",
+  "shower",
+  "kitchen_sink",
+  "cooktop",
+  "bed",
+  "sofa",
+  "dining_table",
+  "desk",
+  "armchair",
+  "wardrobe",
+  "column_rect",
+  "column_round",
+  "north_arrow",
+  "scale_bar",
+  "section_marker",
+  "elevation_marker",
+  "tag_bubble",
+  "tree_plan",
+  "tree_elevation",
+  "scale_figure_elevation",
+  "car_plan",
+];
+
+describe("built-in symbol library", () => {
+  it("includes the required parametric symbols with bilingual metadata", () => {
+    const ids = new Set(BUILTIN_SYMBOLS.map((symbol) => symbol.id));
+    for (const id of REQUIRED_IDS) {
+      assert.equal(ids.has(id), true, `missing ${id}`);
+    }
+    assert.ok(BUILTIN_SYMBOLS.length >= 30);
+    for (const symbol of BUILTIN_SYMBOLS) {
+      assert.ok(symbol.aliases.length > 0, `${symbol.id} needs aliases`);
+      assert.ok(
+        symbol.aliases.some((alias) => /[\u4e00-\u9fff]/.test(alias)),
+        `${symbol.id} needs a Chinese alias`,
+      );
+      assert.ok(symbol.orientation_notes.length > 0);
+      assert.equal(symbol.insertion_point.x, 0);
+      assert.equal(symbol.insertion_point.y, 0);
+      assert.equal(symbol.source, "builtin");
+    }
+  });
+
+  it("renders every built-in symbol as well-formed SVG in centimetre units", () => {
+    const registry = new SymbolRegistry();
+    for (const symbol of BUILTIN_SYMBOLS) {
+      const { svg, rendered } = renderSymbol(registry, symbol.id);
+      const check = isWellFormedSvg(svg);
+      assert.equal(check.ok, true, `${symbol.id}: ${check.reason}`);
+      assert.match(svg, /data-units="cm"/);
+      assert.match(svg, /#111111/);
+      assert.ok(rendered.dimensions_cm.width > 0);
+      assert.ok(rendered.dimensions_cm.depth > 0);
+    }
+  });
+
+  it("applies parameter overrides and rejects invalid values", () => {
+    const registry = new SymbolRegistry();
+    const wide = renderSymbol(registry, "door_single", { width_cm: 100, swing: "right", open_angle_deg: 45 });
+    assert.equal(wide.rendered.params.width_cm, 100);
+    assert.equal(wide.rendered.params.swing, "right");
+    assert.match(wide.svg, /<svg/);
+
+    const king = renderSymbol(registry, "bed", { preset: "king" });
+    assert.equal(king.rendered.dimensions_cm.width, 180);
+    assert.equal(king.rendered.dimensions_cm.depth, 200);
+
+    assert.throws(() => renderSymbol(registry, "door_single", { width_cm: 12 }), ParamError);
+    assert.throws(() => renderSymbol(registry, "door_single", { swing: "up" }), ParamError);
+    assert.throws(() => renderSymbol(registry, "door_single", { unknown: 1 }), ParamError);
+    assert.throws(() => renderSymbol(registry, "missing_symbol"), /Unknown symbol/);
+  });
+});

@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { SymbolRegistry } from "../src/registry.js";
+import { searchSymbols } from "../src/search.js";
+
+describe("search_symbols", () => {
+  const registry = new SymbolRegistry();
+
+  it("finds symbols by English id, name, and alias", () => {
+    const byId = searchSymbols(registry, { query: "door_sliding" });
+    assert.equal(byId[0]?.id, "door_sliding");
+
+    const byName = searchSymbols(registry, { query: "north arrow" });
+    assert.ok(byName.some((hit) => hit.id === "north_arrow"));
+  });
+
+  it("finds symbols by Traditional and Simplified Chinese aliases", () => {
+    const toilet = searchSymbols(registry, { query: "馬桶" });
+    assert.ok(toilet.some((hit) => hit.id === "toilet"));
+
+    const toiletHans = searchSymbols(registry, { query: "马桶" });
+    assert.ok(toiletHans.some((hit) => hit.id === "toilet"));
+
+    const stair = searchSymbols(registry, { query: "樓梯" });
+    assert.ok(stair.some((hit) => hit.id.startsWith("stair_")));
+
+    const north = searchSymbols(registry, { query: "指北針" });
+    assert.ok(north.some((hit) => hit.id === "north_arrow"));
+
+    const sliding = searchSymbols(registry, { query: "推拉門" });
+    assert.ok(sliding.some((hit) => hit.id === "door_sliding"));
+  });
+
+  it("filters by category, view, and source", () => {
+    const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
+    assert.ok(doors.length >= 6);
+    assert.ok(doors.every((hit) => hit.category === "doors"));
+
+    const elevation = searchSymbols(registry, { view: "elevation" });
+    assert.ok(elevation.every((hit) => hit.view === "elevation"));
+    assert.ok(elevation.some((hit) => hit.id === "scale_figure_elevation"));
+  });
+});
