@@ -3,8 +3,10 @@ import { STROKE_SECONDARY, bboxFromSize, circle, line, polar, rect, text } from 
 import { defineSymbol } from "./define.js";
 
 const BED_PRESETS: Record<string, { width: number; depth: number }> = {
-  single: { width: 90, depth: 190 },
-  queen: { width: 150, depth: 200 },
+  single: { width: 90, depth: 200 },
+  twin: { width: 100, depth: 200 },
+  double: { width: 140, depth: 200 },
+  queen: { width: 160, depth: 200 },
   king: { width: 180, depth: 200 },
 };
 
@@ -16,15 +18,15 @@ export const furnitureSymbols = [
     description: "Plan-view bed with mattress, pillows, and optional size preset.",
     view: "plan",
     category: "furniture",
-    default_params: { preset: "queen", width_cm: 150, depth_cm: 200 },
+    default_params: { preset: "queen", width_cm: 160, depth_cm: 200 },
     param_schema: {
       preset: {
         type: "enum",
         description: "Size preset. Use custom to honour width_cm and depth_cm.",
         default: "queen",
-        values: ["single", "queen", "king", "custom"],
+        values: ["single", "twin", "double", "queen", "king", "custom"],
       },
-      width_cm: { type: "number", description: "Mattress width in centimetres.", default: 150, min: 70, max: 220 },
+      width_cm: { type: "number", description: "Mattress width in centimetres.", default: 160, min: 70, max: 220 },
       depth_cm: { type: "number", description: "Mattress length in centimetres.", default: 200, min: 160, max: 230 },
     },
     orientation_notes: "Insertion at bed centre. Headboard faces −Y.",

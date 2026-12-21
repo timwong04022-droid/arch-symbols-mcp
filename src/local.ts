@@ -10,7 +10,7 @@ import type {
   SymbolView,
 } from "./types.js";
 
-const VIEWS: SymbolView[] = ["plan", "elevation", "section", "annotation"];
+const VIEWS: SymbolView[] = ["plan", "elevation", "section", "axonometric", "annotation"];
 
 function walkSvgFiles(dir: string): string[] {
   const out: string[] = [];

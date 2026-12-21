@@ -92,7 +92,7 @@ export function listCategories(registry: SymbolRegistry) {
     string,
     { category: string; views: Record<string, number>; builtin: number; local: number; total: number }
   >();
-  const views: Record<string, number> = { plan: 0, elevation: 0, section: 0, annotation: 0 };
+  const views: Record<string, number> = { plan: 0, elevation: 0, section: 0, axonometric: 0, annotation: 0 };
 
   for (const symbol of registry.all()) {
     views[symbol.view] = (views[symbol.view] ?? 0) + 1;

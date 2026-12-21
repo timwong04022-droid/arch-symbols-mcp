@@ -2,7 +2,10 @@
 
 Parametric architectural symbols MCP server for LLMs.
 Units: 1 SVG unit = 1 cm. Insertion point of every symbol is (0, 0).
-Style: technical line drawing, primary stroke #111111, secondary/swing #666666.
+Library: 180+ original built-in symbols.
+Views: `plan` | `elevation` | `section` | `axonometric` | `annotation`.
+Style: ISO 7519-style lineweights — cut `#111111`, projection `#1a1a1a`, thin/dashed `#666666` / `#888888`.
+Default sizes follow Neufert / ISO metric planning dimensions.
 These symbols are schematic only — not construction documents.
 
 ## Run
@@ -17,12 +20,12 @@ Environment: `ARCH_SYMBOLS_LOCAL_DIR` is equivalent to `--local-dir`.
 ## Tools
 
 ### list_categories
-No arguments. Returns category names, views (`plan` | `elevation` | `section` | `annotation`), and builtin/local counts.
+No arguments. Returns category names, views, and builtin/local counts.
 
 ### search_symbols
 - `query` (optional): matches id, name, English aliases, Traditional Chinese, Simplified Chinese, description
 - `category` (optional)
-- `view` (optional)
+- `view` (optional): `plan` | `elevation` | `section` | `axonometric` | `annotation`
 - `source` (optional): `builtin` | `local` | `all`
 - `limit` (optional, default 25)
 Returns compact metadata only (no SVG). Prefer this before `get_symbol`.
@@ -43,6 +46,7 @@ Returns one composed SVG plus placed-symbol dimensions.
 - Place a symbol by its insertion point
 - Rotate around the insertion point; `mirror_x` / `mirror_y` flip local axes before rotation
 - Typical defaults: doors/windows sit on a wall along +X; furniture is centred
+- Axonometric symbols use a 30° isometric projection
 
 ## Workflow for a floor plan
 1. `list_categories` or `search_symbols` (Chinese queries such as 單開門, 馬桶, 樓梯, 指北針 work)
@@ -54,5 +58,7 @@ User-supplied `.svg` files in `--local-dir` appear with `source: "local"`. Optio
 
 ## Example calls
 search_symbols `{ "query": "推拉門", "view": "plan" }`
+search_symbols `{ "query": "軸測", "view": "axonometric" }`
 get_symbol `{ "id": "door_single", "params": { "width_cm": 90, "swing": "right" } }`
-compose_svg `{ "symbols": [{ "id": "bed", "x": 200, "y": 180, "params": { "preset": "queen" } }], "walls": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness_cm": 15 }], "include_north_arrow": true, "include_scale_bar": true }`
+get_symbol `{ "id": "bed_queen_iso" }`
+compose_svg `{ "symbols": [{ "id": "bed_queen", "x": 200, "y": 180 }], "walls": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness_cm": 15 }], "include_north_arrow": true, "include_scale_bar": true }`

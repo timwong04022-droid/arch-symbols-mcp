@@ -1,6 +1,7 @@
 import { renderSymbol, type SymbolRegistry } from "./registry.js";
 import {
-  STROKE,
+  STROKE_CUT,
+  STROKE_GRID,
   STROKE_SECONDARY,
   bboxSize,
   escapeXml,
@@ -50,7 +51,7 @@ function placementTransform(item: PlacedSymbol): string {
 
 function drawWall(wall: WallSegment): string {
   const thickness = wall.thickness_cm ?? 15;
-  return `<line x1="${n(wall.x1)}" y1="${n(wall.y1)}" x2="${n(wall.x2)}" y2="${n(wall.y2)}" stroke="${STROKE}" stroke-width="${n(thickness)}" stroke-linecap="square" />`;
+  return `<line x1="${n(wall.x1)}" y1="${n(wall.y1)}" x2="${n(wall.x2)}" y2="${n(wall.y2)}" stroke="${STROKE_CUT}" stroke-width="${n(thickness)}" stroke-linecap="square" />`;
 }
 
 function wallBBox(wall: WallSegment): BBox {
@@ -68,10 +69,10 @@ function gridMarkup(box: BBox, grid: number): string {
   const startX = Math.floor(box.minX / grid) * grid;
   const startY = Math.floor(box.minY / grid) * grid;
   for (let x = startX; x <= box.maxX + 0.001; x += grid) {
-    parts.push(line(x, box.minY, x, box.maxY, { stroke: "#dddddd", width: 0.4 }));
+    parts.push(line(x, box.minY, x, box.maxY, { stroke: STROKE_GRID, width: 0.4 }));
   }
   for (let y = startY; y <= box.maxY + 0.001; y += grid) {
-    parts.push(line(box.minX, y, box.maxX, y, { stroke: "#dddddd", width: 0.4 }));
+    parts.push(line(box.minX, y, box.maxX, y, { stroke: STROKE_GRID, width: 0.4 }));
   }
   return parts.join("");
 }

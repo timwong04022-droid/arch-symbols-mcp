@@ -52,7 +52,15 @@ describe("built-in symbol library", () => {
     for (const id of REQUIRED_IDS) {
       assert.equal(ids.has(id), true, `missing ${id}`);
     }
-    assert.ok(BUILTIN_SYMBOLS.length >= 30);
+    assert.ok(BUILTIN_SYMBOLS.length >= 180);
+    const views = new Set(BUILTIN_SYMBOLS.map((symbol) => symbol.view));
+    for (const view of ["plan", "elevation", "section", "axonometric", "annotation"]) {
+      assert.equal(views.has(view as typeof BUILTIN_SYMBOLS[number]["view"]), true, `missing view ${view}`);
+    }
+    assert.ok(BUILTIN_SYMBOLS.filter((symbol) => symbol.view === "plan").length >= 115);
+    assert.ok(BUILTIN_SYMBOLS.filter((symbol) => symbol.view === "elevation").length >= 25);
+    assert.ok(BUILTIN_SYMBOLS.filter((symbol) => symbol.view === "section").length >= 20);
+    assert.ok(BUILTIN_SYMBOLS.filter((symbol) => symbol.view === "axonometric").length >= 20);
     for (const symbol of BUILTIN_SYMBOLS) {
       assert.ok(symbol.aliases.length > 0, `${symbol.id} needs aliases`);
       assert.ok(
@@ -73,7 +81,7 @@ describe("built-in symbol library", () => {
       const check = isWellFormedSvg(svg);
       assert.equal(check.ok, true, `${symbol.id}: ${check.reason}`);
       assert.match(svg, /data-units="cm"/);
-      assert.match(svg, /#111111/);
+      assert.match(svg, /#111111|#1a1a1a|#666666/);
       assert.ok(rendered.dimensions_cm.width > 0);
       assert.ok(rendered.dimensions_cm.depth > 0);
     }

@@ -99,7 +99,7 @@ describe("stdio MCP handshake", () => {
       const categories = byId.get(3);
       const categoryText = categories?.result?.content?.[0]?.text as string;
       const categoryJson = JSON.parse(categoryText);
-      assert.ok(categoryJson.totals.builtin >= 30);
+      assert.ok(categoryJson.totals.builtin >= 180);
 
       const symbol = byId.get(4);
       const symbolJson = JSON.parse(symbol?.result?.content?.[0]?.text as string);

@@ -6,7 +6,7 @@ import { listCategories, renderSymbol, SymbolRegistry } from "./registry.js";
 import { searchSymbols } from "./search.js";
 import type { SymbolView } from "./types.js";
 
-const viewSchema = z.enum(["plan", "elevation", "section", "annotation"]);
+const viewSchema = z.enum(["plan", "elevation", "section", "axonometric", "annotation"]);
 const sourceSchema = z.enum(["builtin", "local", "all"]);
 
 function jsonResult(data: unknown) {

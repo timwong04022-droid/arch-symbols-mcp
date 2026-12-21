@@ -39,5 +39,9 @@ describe("search_symbols", () => {
     const elevation = searchSymbols(registry, { view: "elevation" });
     assert.ok(elevation.every((hit) => hit.view === "elevation"));
     assert.ok(elevation.some((hit) => hit.id === "scale_figure_elevation"));
+
+    const axon = searchSymbols(registry, { view: "axonometric", query: "軸測" });
+    assert.ok(axon.length >= 1);
+    assert.ok(axon.every((hit) => hit.view === "axonometric"));
   });
 });

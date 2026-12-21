@@ -1,4 +1,4 @@
-export type SymbolView = "plan" | "elevation" | "section" | "annotation";
+export type SymbolView = "plan" | "elevation" | "section" | "axonometric" | "annotation";
 export type SymbolSource = "builtin" | "local";
 
 export type ParamType = "number" | "integer" | "string" | "boolean" | "enum";
