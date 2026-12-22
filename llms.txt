@@ -1,0 +1,64 @@
+# arch-symbols-mcp
+
+Parametric architectural symbols MCP server for LLMs.
+Units: 1 SVG unit = 1 cm. Insertion point of every symbol is (0, 0).
+Library: 180+ original built-in symbols.
+Views: `plan` | `elevation` | `section` | `axonometric` | `annotation`.
+Style: ISO 7519-style lineweights — cut `#111111`, projection `#1a1a1a`, thin/dashed `#666666` / `#888888`.
+Default sizes follow Neufert / ISO metric planning dimensions.
+These symbols are schematic only — not construction documents.
+
+## Run
+
+```
+npx -y github:timwong04022-droid/arch-symbols-mcp
+npx -y github:timwong04022-droid/arch-symbols-mcp --local-dir /path/to/svg-folder
+```
+
+Environment: `ARCH_SYMBOLS_LOCAL_DIR` is equivalent to `--local-dir`.
+
+## Tools
+
+### list_categories
+No arguments. Returns category names, views, and builtin/local counts.
+
+### search_symbols
+- `query` (optional): matches id, name, English aliases, Traditional Chinese, Simplified Chinese, description
+- `category` (optional)
+- `view` (optional): `plan` | `elevation` | `section` | `axonometric` | `annotation`
+- `source` (optional): `builtin` | `local` | `all`
+- `limit` (optional, default 25)
+Returns compact metadata only (no SVG). Prefer this before `get_symbol`.
+
+### get_symbol
+- `id` (required)
+- `params` (optional object)
+Returns computed `dimensions_cm`, `insertion_point`, `orientation_notes`, resolved params, and standalone SVG.
+
+### compose_svg
+- `symbols`: array of `{ id, params?, x, y, rotation_deg?, mirror_x?, mirror_y?, label? }`
+- `walls?`: array of `{ x1, y1, x2, y2, thickness_cm? }`
+- `width_cm?`, `height_cm?`, `grid_cm?`, `title?`, `include_scale_bar?`, `include_north_arrow?`, `padding_cm?`
+Returns one composed SVG plus placed-symbol dimensions.
+
+## Coordinate system
+- +X right, +Y down (SVG convention)
+- Place a symbol by its insertion point
+- Rotate around the insertion point; `mirror_x` / `mirror_y` flip local axes before rotation
+- Typical defaults: doors/windows sit on a wall along +X; furniture is centred
+- Axonometric symbols use a 30° isometric projection
+
+## Workflow for a floor plan
+1. `list_categories` or `search_symbols` (Chinese queries such as 單開門, 馬桶, 樓梯, 指北針 work)
+2. `get_symbol` to confirm size and orientation
+3. `compose_svg` with walls in centimetres and symbols placed at real coordinates
+
+## Local symbols
+User-supplied `.svg` files in `--local-dir` appear with `source: "local"`. Optional `manifest.json` can set id, aliases, attribution, and license. Respect third-party licenses.
+
+## Example calls
+search_symbols `{ "query": "推拉門", "view": "plan" }`
+search_symbols `{ "query": "軸測", "view": "axonometric" }`
+get_symbol `{ "id": "door_single", "params": { "width_cm": 90, "swing": "right" } }`
+get_symbol `{ "id": "bed_queen_iso" }`
+compose_svg `{ "symbols": [{ "id": "bed_queen", "x": 200, "y": 180 }], "walls": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness_cm": 15 }], "include_north_arrow": true, "include_scale_bar": true }`

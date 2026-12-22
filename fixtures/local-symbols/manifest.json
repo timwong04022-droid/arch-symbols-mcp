@@ -1,0 +1,17 @@
+{
+  "symbols": [
+    {
+      "id": "local_planter",
+      "file": "planter.svg",
+      "name": "Planter",
+      "aliases": ["planter box", "花槽", "花盆"],
+      "description": "Sample local planter symbol for BYO folder tests.",
+      "view": "plan",
+      "category": "local",
+      "attribution": "arch-symbols-mcp test fixture",
+      "license": "MIT",
+      "insertion_point": { "x": 20, "y": 20 },
+      "orientation_notes": "Insertion at planter centre."
+    }
+  ]
+}

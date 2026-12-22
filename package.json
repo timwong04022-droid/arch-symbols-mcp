@@ -1,0 +1,49 @@
+{
+  "name": "arch-symbols-mcp",
+  "version": "1.0.0",
+  "description": "Parametric architectural symbols MCP server for LLMs — search, generate, and compose real-scale SVG diagrams.",
+  "license": "MIT",
+  "author": "arch-symbols-mcp contributors",
+  "type": "module",
+  "bin": {
+    "arch-symbols-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "llms.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/add-shebang.mjs",
+    "prepare": "npm run build",
+    "start": "node dist/index.js",
+    "test": "npm run build && node --import tsx --test tests/*.test.ts",
+    "generate:example": "npm run build && node scripts/generate-example.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "architecture",
+    "svg",
+    "floor-plan",
+    "cad",
+    "symbols",
+    "llm"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timwong04022-droid/arch-symbols-mcp.git"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
