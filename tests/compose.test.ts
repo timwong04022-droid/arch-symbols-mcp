@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { composeSvg } from "../src/compose.js";
 import { SymbolRegistry } from "../src/registry.js";
 import { isWellFormedSvg } from "../src/xml.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 describe("compose_svg", () => {
   const registry = new SymbolRegistry();
@@ -43,5 +48,52 @@ describe("compose_svg", () => {
     assert.match(result.svg, /data-symbol="scale_bar"/);
     assert.match(result.svg, /stroke-width="15"/);
     assert.equal(result.placed.length, 5);
+  });
+
+  it("keeps placement labels upright under mirror and rotation", () => {
+    const result = composeSvg(registry, {
+      symbols: [
+        { id: "door_single", x: 120, y: 200, mirror_y: true, label: "Entry" },
+        { id: "door_single", x: 280, y: 200, mirror_x: true, rotation_deg: 90, label: "Side" },
+      ],
+    });
+
+    const check = isWellFormedSvg(result.svg);
+    assert.equal(check.ok, true, check.reason);
+    assert.match(result.svg, /scale\(1 -1\)/);
+    assert.match(result.svg, /scale\(-1 1\)/);
+    assert.match(result.svg, /rotate\(90\)/);
+
+    const entry = result.svg.match(/<text x="([^"]+)" y="([^"]+)"[^>]*>Entry<\/text>/);
+    const side = result.svg.match(/<text x="([^"]+)" y="([^"]+)"[^>]*>Side<\/text>/);
+    assert.ok(entry, "Entry label should be present");
+    assert.ok(side, "Side label should be present");
+    assert.equal(Number(entry[1]), 120);
+    assert.ok(Number(entry[2]) < 200, "mirror_y should move the label to the opposite side of the insertion");
+
+    const doorGroups = [...result.svg.matchAll(/<g data-symbol="door_single"[^>]*>([\s\S]*?)<\/g>/g)];
+    assert.equal(doorGroups.length, 2);
+    for (const group of doorGroups) {
+      assert.doesNotMatch(group[1], /<text/, "labels must sit outside the mirrored or rotated symbol transform");
+    }
+  });
+
+  it("places the studio Entry door on the living-area south wall", () => {
+    const svg = readFileSync(join(root, "examples", "studio-plan.svg"), "utf8");
+    const door = svg.match(/data-symbol="door_single" transform="translate\(([^ )]+) ([^)]+)\)/);
+    assert.ok(door, "studio plan should include the Entry door");
+    const doorX = Number(door[1]);
+    const doorY = Number(door[2]);
+    assert.equal(doorY, 730);
+    assert.ok(doorX >= 280, `Entry door x=${doorX} should sit outside the bathroom (x<=280)`);
+    assert.match(svg, />Entry<\/text>/);
+    assert.match(
+      svg,
+      /<line x1="70" y1="730" x2="340" y2="730"/,
+      "bathroom south exterior wall should be continuous through the old opening",
+    );
+    const entryGroup = svg.match(/<g data-symbol="door_single"[^>]*>([\s\S]*?)<\/g>/);
+    assert.ok(entryGroup, "studio plan should include the Entry door group");
+    assert.doesNotMatch(entryGroup[1], />Entry<\/text>/);
   });
 });

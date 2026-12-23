@@ -95,10 +95,13 @@ export function composeSvg(registry: SymbolRegistry, options: ComposeOptions): C
   for (const item of options.symbols) {
     const { rendered } = renderSymbol(registry, item.id, item.params);
     const transform = placementTransform(item);
-    const label = item.label
-      ? text(0, rendered.bbox.maxY + 12, item.label, { size: 11, fill: STROKE_SECONDARY })
-      : "";
-    groups.push(`<g data-symbol="${escapeXml(item.id)}" transform="${transform}">${rendered.inner}${label}</g>`);
+    groups.push(`<g data-symbol="${escapeXml(item.id)}" transform="${transform}">${rendered.inner}</g>`);
+    if (item.label) {
+      // Keep annotation text upright: place it at the transformed anchor, but do not
+      // inherit mirror_x / mirror_y / rotation from the symbol group.
+      const labelAt = transformPoint(0, rendered.bbox.maxY + 12, item);
+      groups.push(text(labelAt.x, labelAt.y, item.label, { size: 11, fill: STROKE_SECONDARY }));
+    }
     boxes.push(placedBBox(rendered.bbox, item));
     placed.push({
       id: item.id,
