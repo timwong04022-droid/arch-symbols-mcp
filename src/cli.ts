@@ -42,4 +42,6 @@ Environment:
   ARCH_SYMBOLS_LOCAL_DIR   Same as --local-dir when the flag is omitted
 
 The server speaks MCP over stdio. Log messages go to stderr.
+Point Cursor, Claude Desktop, VS Code, or another MCP client at this command.
+See README.md for client JSON and a first-session workflow.
 `;

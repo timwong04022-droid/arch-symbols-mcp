@@ -2,7 +2,7 @@
 
 Parametric architectural symbols MCP server for LLMs.
 Units: 1 SVG unit = 1 cm. Insertion point of every symbol is (0, 0).
-Library: 180+ original built-in symbols.
+Library: 228 original built-in symbols.
 Views: `plan` | `elevation` | `section` | `axonometric` | `annotation`.
 Style: ISO 7519-style lineweights — cut `#111111`, projection `#1a1a1a`, thin/dashed `#666666` / `#888888`.
 Default sizes follow Neufert / ISO metric planning dimensions.
@@ -23,7 +23,7 @@ Environment: `ARCH_SYMBOLS_LOCAL_DIR` is equivalent to `--local-dir`.
 No arguments. Returns category names, views, and builtin/local counts.
 
 ### search_symbols
-- `query` (optional): matches id, name, English aliases, Traditional Chinese, Simplified Chinese, description
+- `query` (optional): matches id, name, English aliases, Traditional Chinese, Simplified Chinese, description, and common synonyms such as people, couch, wc, axon
 - `category` (optional)
 - `view` (optional): `plan` | `elevation` | `section` | `axonometric` | `annotation`
 - `source` (optional): `builtin` | `local` | `all`
@@ -40,6 +40,7 @@ Returns computed `dimensions_cm`, `insertion_point`, `orientation_notes`, resolv
 - `walls?`: array of `{ x1, y1, x2, y2, thickness_cm? }`
 - `width_cm?`, `height_cm?`, `grid_cm?`, `title?`, `include_scale_bar?`, `include_north_arrow?`, `padding_cm?`
 Returns one composed SVG plus placed-symbol dimensions.
+Placement labels stay upright when a symbol is mirrored or rotated.
 
 ## Coordinate system
 - +X right, +Y down (SVG convention)

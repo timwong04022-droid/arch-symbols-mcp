@@ -103,4 +103,18 @@ describe("built-in symbol library", () => {
     assert.throws(() => renderSymbol(registry, "door_single", { unknown: 1 }), ParamError);
     assert.throws(() => renderSymbol(registry, "missing_symbol"), /Unknown symbol/);
   });
+
+  it("draws scale figures and axonometric furniture as readable original geometry", () => {
+    const registry = new SymbolRegistry();
+    const standing = renderSymbol(registry, "figure_standing");
+    assert.match(standing.svg, /<polygon /);
+    assert.match(standing.svg, /<circle /);
+
+    const isoBed = renderSymbol(registry, "bed_queen_iso");
+    assert.match(isoBed.svg, /fill="#f4f4f4"/);
+    assert.match(isoBed.svg, /stroke-dasharray="3 2"/);
+
+    const isoFigure = renderSymbol(registry, "figure_iso");
+    assert.match(isoFigure.svg, /<circle /);
+  });
 });

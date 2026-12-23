@@ -77,7 +77,7 @@ export function createServer(registry: SymbolRegistry): McpServer {
       description:
         "Retrieve one symbol by id with optional parameter overrides. Returns computed dimensions in cm, insertion point, orientation notes, and standalone SVG markup.",
       inputSchema: {
-        id: z.string().describe("Symbol id, e.g. door_single or 馬桶 via search first."),
+        id: z.string().describe("Symbol id from search_symbols, e.g. door_single or toilet."),
         params: z.record(z.unknown()).optional().describe("Optional parameter overrides matching the symbol param_schema."),
       },
     },
@@ -114,7 +114,7 @@ export function createServer(registry: SymbolRegistry): McpServer {
     {
       title: "Compose SVG diagram",
       description:
-        "Compose placed symbols, optional wall segments, grid, title, scale bar, and north arrow into one real-scale SVG floor plan or diagram. Coordinates and sizes are centimetres.",
+        "Compose placed symbols, optional wall segments, grid, title, scale bar, and north arrow into one real-scale SVG floor plan or diagram. Coordinates and sizes are centimetres. Placement labels stay upright even when a symbol is mirrored or rotated.",
       inputSchema: {
         symbols: z
           .array(

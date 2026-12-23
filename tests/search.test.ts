@@ -31,6 +31,21 @@ describe("search_symbols", () => {
     assert.ok(sliding.some((hit) => hit.id === "door_sliding"));
   });
 
+  it("finds common English synonyms and axonometric shorthand", () => {
+    const people = searchSymbols(registry, { query: "people" });
+    assert.ok(people.some((hit) => hit.id === "figure_standing" || hit.id === "scale_figure_elevation"));
+
+    const couch = searchSymbols(registry, { query: "couch" });
+    assert.ok(couch.some((hit) => hit.id.startsWith("sofa")));
+
+    const axon = searchSymbols(registry, { query: "axon" });
+    assert.ok(axon.length >= 1);
+    assert.ok(axon.every((hit) => hit.view === "axonometric" || hit.id.includes("iso") || hit.aliases.some((alias) => /axon|iso/i.test(alias))));
+
+    const fridge = searchSymbols(registry, { query: "refrigerator" });
+    assert.ok(fridge.some((hit) => hit.id.startsWith("fridge")));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);

@@ -10,11 +10,11 @@ Open-source parametric architectural symbols MCP server for LLMs. Search, genera
 
 ## 繁體中文概述
 
-`arch-symbols-mcp` 是給大型語言模型使用的建築符號 MCP 伺服器。內建 180 個以上原創參數化符號，涵蓋平面、立面、剖面、軸測與註解。可用中英文（含繁體／簡體）搜尋，依真實公分尺寸產生 SVG，並組成圖面。座標單位為 1 SVG 單位 = 1 cm。符號僅供概念／示意，不可直接作為施工圖。
+`arch-symbols-mcp` 是給大型語言模型使用的建築符號 MCP 伺服器。內建 228 個原創參數化符號，涵蓋平面、立面、剖面、軸測與註解。可用中英文（含繁體／簡體）搜尋，依真實公分尺寸產生 SVG，並組成圖面。座標單位為 1 SVG 單位 = 1 cm。符號僅供概念／示意，不可直接作為施工圖。
 
 ## What it does
 
-- Built-in parametric library of 180+ symbols across `plan`, `elevation`, `section`, `axonometric`, and `annotation`
+- Built-in parametric library of 228 symbols across `plan`, `elevation`, `section`, `axonometric`, and `annotation`
 - ISO 7519-style lineweights: cut `#111111`, projection `#1a1a1a`, secondary/dashed `#666666` / `#888888`
 - Bilingual metadata: English plus Traditional and Simplified Chinese aliases (`單開門`, `推拉門`, `馬桶`, `樓梯`, `指北針`, …)
 - Four MCP tools: `list_categories`, `search_symbols`, `get_symbol`, `compose_svg`
@@ -23,7 +23,31 @@ Open-source parametric architectural symbols MCP server for LLMs. Search, genera
 
 ## Install and MCP config
 
-Requires Node.js 18+.
+Requires Node.js 18+. The server talks MCP over stdio. After it is connected, ask the model to search, fetch, and compose symbols.
+
+Clone and run locally:
+
+```bash
+git clone https://github.com/timwong04022-droid/arch-symbols-mcp.git
+cd arch-symbols-mcp
+npm install
+npm start
+```
+
+Or run from GitHub without a global install:
+
+```bash
+npx -y github:timwong04022-droid/arch-symbols-mcp
+```
+
+### First session
+
+1. `list_categories` to see views and counts.
+2. `search_symbols` with a common name such as `door`, `馬桶`, `people`, or `axon`.
+3. `get_symbol` for the chosen id, checking `dimensions_cm` and `orientation_notes`.
+4. `compose_svg` with walls and placements in centimetres.
+
+Example prompt: *Search for a queen bed and a single door, then compose a 4 m × 3 m room with those symbols, a north arrow, and a scale bar.*
 
 ### Cursor
 
@@ -68,6 +92,10 @@ With a local symbol folder:
 }
 ```
 
+### VS Code / Windsurf / other MCP clients
+
+Use the same command and args as Claude Desktop. In VS Code, add the server under MCP settings or `.vscode/mcp.json` with `"command": "npx"` and `"args": ["-y", "github:timwong04022-droid/arch-symbols-mcp"]`.
+
 You can also set `ARCH_SYMBOLS_LOCAL_DIR` instead of `--local-dir`.
 
 ## Coordinate system and style
@@ -111,7 +139,7 @@ Returns computed dimensions (cm), insertion point, orientation notes, resolved p
 
 Places symbols at real coordinates, optionally draws wall segments, a grid, title, scale bar, and north arrow, and returns one SVG.
 
-Each placed symbol accepts `id`, `params`, `x`, `y`, `rotation_deg`, `mirror_x`, `mirror_y`, and `label`.
+Each placed symbol accepts `id`, `params`, `x`, `y`, `rotation_deg`, `mirror_x`, `mirror_y`, and `label`. Labels stay upright when a symbol is mirrored or rotated.
 
 ## Parametric examples
 
@@ -135,7 +163,7 @@ Search in Chinese: `search_symbols` with `{ "query": "馬桶" }` or `{ "query": 
 
 ## Built-in library
 
-The starter library contains 180+ original parametric symbols. Use `list_categories` or `search_symbols` for the live inventory.
+The starter library contains 228 original parametric symbols. Use `list_categories` or `search_symbols` for the live inventory.
 
 | View | Coverage |
 | --- | --- |

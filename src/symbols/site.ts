@@ -11,6 +11,7 @@ import {
   rect,
 } from "../svg.js";
 import { defineSymbol } from "./define.js";
+import { drawElevationFigure, figureBBox } from "./figures.js";
 
 export const siteSymbols = [
   defineSymbol({
@@ -85,8 +86,8 @@ export const siteSymbols = [
   defineSymbol({
     id: "scale_figure_elevation",
     name: "Scale figure (elevation)",
-    aliases: ["human figure", "person elevation", "比例人", "人物比例", "立面人"],
-    description: "Simple elevation scale figure for drawings.",
+    aliases: ["human figure", "person elevation", "people", "person", "scale figure", "比例人", "人物比例", "立面人"],
+    description: "Elevation scale figure with head, torso, and limbs for drawings.",
     view: "elevation",
     category: "site",
     default_params: { height_cm: 175 },
@@ -96,22 +97,10 @@ export const siteSymbols = [
     orientation_notes: "Insertion at the feet on grade. Head rises toward −Y.",
     draw: (params) => {
       const h = num(params, "height_cm");
-      const headR = h * 0.07;
-      const headCy = -h + headR;
-      const shoulderY = -h + headR * 2.4;
-      const hipY = -h * 0.48;
-      const inner = [
-        circle(0, headCy, headR, { sw: 1.5 }),
-        line(0, shoulderY, 0, hipY, { width: 1.5 }),
-        line(0, shoulderY + 4, -h * 0.12, hipY + 4, { width: 1.35 }),
-        line(0, shoulderY + 4, h * 0.12, hipY + 4, { width: 1.35 }),
-        line(0, hipY, -h * 0.08, 0, { width: 1.5 }),
-        line(0, hipY, h * 0.08, 0, { width: 1.5 }),
-        line(-h * 0.16, 0, h * 0.16, 0, { stroke: STROKE_SECONDARY, width: 1 }),
-      ].join("");
+      const box = figureBBox(h, "stand");
       return {
-        inner,
-        bbox: bboxFromSize(-h * 0.18, -h - 4, h * 0.36, h + 8),
+        inner: drawElevationFigure(h, "stand"),
+        bbox: box,
         dimensions_cm: { width: h * 0.32, depth: h },
       };
     },
