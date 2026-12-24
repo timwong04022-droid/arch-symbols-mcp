@@ -37,7 +37,9 @@ Returns computed `dimensions_cm`, `insertion_point`, `orientation_notes`, resolv
 
 ### compose_svg
 - `symbols`: array of `{ id, params?, x, y, rotation_deg?, mirror_x?, mirror_y?, label? }`
-- `walls?`: array of `{ x1, y1, x2, y2, thickness_cm? }`
+- `walls?`: array of `{ x1, y1, x2, y2, thickness_cm?, openings?: [{ id, offset_cm, params?, mirror_x?, mirror_y?, label? }] }` — prefer `walls[].openings` for doors/windows so walls auto-split and rotation/wall_thickness_cm align automatically
+- `dimensions?`: array of `{ x1, y1, x2, y2, offset_cm?, label? }` — ISO dimension lines with 45° ticks
+- `room_labels?`: array of `{ name, x, y, area_m2? }` — centered room title and optional m² area
 - `width_cm?`, `height_cm?`, `grid_cm?`, `title?`, `include_scale_bar?`, `include_north_arrow?`, `padding_cm?`
 Returns one composed SVG plus placed-symbol dimensions.
 Placement labels stay upright when a symbol is mirrored or rotated.
@@ -52,14 +54,14 @@ Placement labels stay upright when a symbol is mirrored or rotated.
 ## Workflow for a floor plan
 1. `list_categories` or `search_symbols` (Chinese queries such as 單開門, 馬桶, 樓梯, 指北針 work)
 2. `get_symbol` to confirm size and orientation
-3. `compose_svg` with walls in centimetres and symbols placed at real coordinates
+3. `compose_svg` with walls (using `openings` for doors/windows), placed furniture, `dimensions`, and `room_labels` in centimetres
 
 ## Local symbols
-User-supplied `.svg` files in `--local-dir` appear with `source: "local"`. Optional `manifest.json` can set id, aliases, attribution, and license. Respect third-party licenses.
+User-supplied `.svg` files in `--local-dir` appear with `source: "local"`. Optional `manifest.json` can set `id`, `aliases`, `attribution`, `license`, `insertion_point`, and `dimensions_cm` (which scales the SVG from its raw `viewBox` to real centimetres). Respect third-party licenses.
 
 ## Example calls
 search_symbols `{ "query": "推拉門", "view": "plan" }`
 search_symbols `{ "query": "軸測", "view": "axonometric" }`
 get_symbol `{ "id": "door_single", "params": { "width_cm": 90, "swing": "right" } }`
 get_symbol `{ "id": "bed_queen_iso" }`
-compose_svg `{ "symbols": [{ "id": "bed_queen", "x": 200, "y": 180 }], "walls": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness_cm": 15 }], "include_north_arrow": true, "include_scale_bar": true }`
+compose_svg `{ "symbols": [{ "id": "bed_queen", "x": 200, "y": 180 }], "walls": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "thickness_cm": 15, "openings": [{ "id": "window_sliding", "offset_cm": 125, "params": { "width_cm": 150 } }] }], "dimensions": [{ "x1": 0, "y1": 0, "x2": 400, "y2": 0, "offset_cm": 24 }], "room_labels": [{ "name": "Bedroom", "x": 200, "y": 310, "area_m2": 12.8 }], "include_north_arrow": true, "include_scale_bar": true }`

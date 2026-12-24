@@ -1,6 +1,6 @@
 import { num } from "../params.js";
 import { iso, isoBBox, isoBox, isoEllipse, isoLine } from "../iso.js";
-import { FILL_LIGHT, LW, circle } from "../svg.js";
+import { FILL_LIGHT, FILL_SOLID, LW, STROKE, STROKE_CUT, STROKE_SECONDARY, circle, polyline, text } from "../svg.js";
 import { defineSymbol } from "./define.js";
 import { dim } from "./helpers.js";
 
@@ -48,9 +48,47 @@ export const axonometricSymbols = [
   isoSymbol("bed_queen_iso", "Queen bed (isometric)", ["queen bed iso", "axonometric", "雙人床軸測", "双人床轴测"], "furniture", 160, 200, 50, (w, d) =>
     [isoBox(w - 10, d - 18, 10, [5, 10, 40]), isoBox(w, 10, 70, [0, 0, 0]), isoBox(42, 22, 8, [16, 18, 50]), isoBox(42, 22, 8, [w - 58, 18, 50])].join(""),
   ),
-  isoSymbol("sofa_iso", "Sofa (isometric)", ["sofa iso", "couch", "axonometric", "沙發軸測", "沙发轴测"], "furniture", 180, 90, 80, (w, d) =>
-    [isoBox(w, 16, 70, [0, 0, 10]), isoBox(16, d, 50, [0, 0, 0]), isoBox(16, d, 50, [w - 16, 0, 0]), isoBox(w - 40, d - 28, 10, [20, 18, 42])].join(""),
-  ),
+  defineSymbol({
+    id: "sofa_iso",
+    name: "Sofa (isometric)",
+    aliases: ["sofa iso", "couch", "axonometric", "沙發軸測", "沙发轴测"],
+    description: "30° isometric / axonometric sofa with backrest, armrests, and seat cushions.",
+    view: "axonometric",
+    category: "furniture",
+    default_params: { width_cm: 180, depth_cm: 90, height_cm: 80 },
+    param_schema: {
+      width_cm: dim(180, 90, 288, "Width."),
+      depth_cm: dim(90, 45, 144, "Depth."),
+      height_cm: dim(80, 40, 128, "Height."),
+    },
+    orientation_notes: "Insertion at the isometric origin of the back-left base corner. +Z rises toward −Y on the sheet.",
+    draw: (params) => {
+      const w = num(params, "width_cm");
+      const d = num(params, "depth_cm");
+      const h = num(params, "height_cm");
+      const backD = Math.min(20, d * 0.24);
+      const armW = Math.min(18, w * 0.14);
+      const seatD = Math.max(20, d - backD);
+      const innerW = Math.max(30, w - armW * 2);
+      const seatH = h * 0.42;
+      const cushionH = h * 0.14;
+      const armH = h * 0.68;
+      const cushionW = (innerW - 4) / 2;
+      return {
+        inner: [
+          // Painter's order (back to front): backrest, left arm, seat base, cushions, right arm.
+          isoBox(w, backD, h, [0, 0, 0]),
+          isoBox(armW, seatD, armH, [0, backD, 0]),
+          isoBox(innerW, seatD, seatH, [armW, backD, 0]),
+          isoBox(cushionW, Math.max(12, seatD - 4), cushionH, [armW + 1, backD + 2, seatH]),
+          isoBox(cushionW, Math.max(12, seatD - 4), cushionH, [armW + cushionW + 3, backD + 2, seatH]),
+          isoBox(armW, seatD, armH, [w - armW, backD, 0]),
+        ].join(""),
+        bbox: isoBBox(w, d, h),
+        dimensions_cm: { width: w, depth: d },
+      };
+    },
+  }),
   isoSymbol("armchair_iso", "Armchair (isometric)", ["armchair iso", "axonometric", "扶手椅軸測", "扶手椅轴测"], "furniture", 80, 80, 80, (w, d) =>
     [isoBox(w, 14, 62, [0, 0, 18]), isoBox(12, d, 42, [0, 0, 0]), isoBox(12, d, 42, [w - 12, 0, 0])].join(""),
   ),
@@ -74,15 +112,45 @@ export const axonometricSymbols = [
   isoSymbol("basin_iso", "Basin (isometric)", ["basin iso", "axonometric", "洗手盆軸測", "洗手盆轴测"], "sanitary", 55, 45, 85, (w, d) =>
     [isoBox(10, 10, 70, [w / 2 - 5, 4, 0]), isoEllipse(w / 2, d / 2, 82, 16, 10, { fill: FILL_LIGHT, sw: LW.medium })].join(""),
   ),
-  isoSymbol("stair_iso", "Straight stair (isometric)", ["stair iso", "axonometric", "樓梯軸測", "楼梯轴测"], "circulation", 90, 280, 175, (w, d, h) => {
-    const parts: string[] = [];
-    for (let i = 1; i < 8; i += 1) {
-      parts.push(isoLine([0, (d * i) / 8, (h * i) / 8], [w, (d * i) / 8, (h * i) / 8]));
-      parts.push(isoLine([0, (d * i) / 8, (h * (i - 1)) / 8], [0, (d * i) / 8, (h * i) / 8]));
-    }
-    parts.push(isoLine([0, 0, 90], [0, d, h + 90]));
-    parts.push(isoLine([w, 0, 90], [w, d, h + 90]));
-    return parts.join("");
+  defineSymbol({
+    id: "stair_iso",
+    name: "Straight stair (isometric)",
+    aliases: ["stair iso", "axonometric", "樓梯軸測", "楼梯轴测"],
+    description: "30° isometric / axonometric stepped straight stair with handrails.",
+    view: "axonometric",
+    category: "circulation",
+    default_params: { width_cm: 90, depth_cm: 280, height_cm: 175 },
+    param_schema: {
+      width_cm: dim(90, 45, 144, "Width."),
+      depth_cm: dim(280, 140, 448, "Run length."),
+      height_cm: dim(175, 88, 280, "Total rise."),
+    },
+    orientation_notes: "Insertion at the isometric origin of the upper-left corner. Steps descend toward +Y.",
+    draw: (params) => {
+      const w = num(params, "width_cm");
+      const d = num(params, "depth_cm");
+      const h = num(params, "height_cm");
+      const steps = 8;
+      const stepD = d / steps;
+      const stepH = h / steps;
+      const railH = Math.min(85, h * 0.5);
+      const parts: string[] = [];
+      // Painter's order from back (highest step, y=0) to front (lowest step, y=d).
+      for (let i = 0; i < steps; i += 1) {
+        parts.push(isoBox(w, stepD, h - i * stepH, [0, i * stepD, 0]));
+      }
+      // Side handrails and end posts kept strictly within the stair footprint and bbox.
+      for (const x of [0, w]) {
+        parts.push(isoLine([x, 0, h], [x, 0, h + railH], { stroke: STROKE_SECONDARY, width: LW.thin }));
+        parts.push(isoLine([x, d, stepH], [x, d, stepH + railH], { stroke: STROKE_SECONDARY, width: LW.thin }));
+        parts.push(isoLine([x, 0, h + railH], [x, d, stepH + railH], { stroke: STROKE, width: LW.medium }));
+      }
+      return {
+        inner: parts.join(""),
+        bbox: isoBBox(w, d, h + railH),
+        dimensions_cm: { width: w, depth: d },
+      };
+    },
   }),
   isoSymbol("column_iso", "Column (isometric)", ["column iso", "axonometric", "柱軸測", "柱轴测"], "structure", 40, 40, 280),
   isoSymbol("massing_cube", "Massing cube", ["massing", "axonometric", "量體方塊", "体块"], "structure", 300, 300, 300),
@@ -138,15 +206,57 @@ export const axonometricSymbols = [
       };
     },
   }),
-  isoSymbol("car_iso", "Car (isometric)", ["car iso", "axonometric", "汽車軸測", "汽车轴测"], "site", 180, 450, 150, (w, d, h) =>
-    [
-      isoBox(w - 16, d * 0.42, h * 0.38, [8, d * 0.28, h * 0.42]),
-      isoEllipse(18, d * 0.22, 28, 16, 22, { fill: FILL_LIGHT, sw: LW.medium }),
-      isoEllipse(18, d * 0.78, 28, 16, 22, { fill: FILL_LIGHT, sw: LW.medium }),
-      isoEllipse(w - 18, d * 0.22, 28, 16, 22, { fill: FILL_LIGHT, sw: LW.medium }),
-      isoEllipse(w - 18, d * 0.78, 28, 16, 22, { fill: FILL_LIGHT, sw: LW.medium }),
-    ].join(""),
-  ),
+  defineSymbol({
+    id: "car_iso",
+    name: "Car (isometric)",
+    aliases: ["car iso", "axonometric", "汽車軸測", "汽车轴测"],
+    description: "30° isometric / axonometric passenger car with chassis, cabin, and visible wheels.",
+    view: "axonometric",
+    category: "site",
+    default_params: { width_cm: 180, depth_cm: 450, height_cm: 150 },
+    param_schema: {
+      width_cm: dim(180, 90, 288, "Width."),
+      depth_cm: dim(450, 225, 720, "Length."),
+      height_cm: dim(150, 75, 240, "Height."),
+    },
+    orientation_notes: "Insertion at the rear-left wheel-envelope corner. Front faces +Y.",
+    draw: (params) => {
+      const w = num(params, "width_cm");
+      const d = num(params, "depth_cm");
+      const h = num(params, "height_cm");
+      const clearance = Math.round(h * 0.14);
+      const bodyH = Math.round(h * 0.42);
+      const cabinH = Math.max(24, h - clearance - bodyH);
+      const insetX = Math.round(w * 0.08);
+      const cabinStartY = d * 0.24;
+      const cabinLenY = d * 0.48;
+      const wheelZ = clearance + 8;
+      const wheelRx = Math.max(10, d * 0.042);
+      const wheelRy = Math.max(14, h * 0.16);
+      return {
+        inner: [
+          isoBox(w, d, bodyH, [0, 0, clearance]),
+          isoBox(w - insetX * 2, cabinLenY, cabinH, [insetX, cabinStartY, clearance + bodyH]),
+          // Side window mullions on visible front-right face of cabin.
+          isoLine(
+            [w - insetX, cabinStartY + cabinLenY * 0.5, clearance + bodyH + 6],
+            [w - insetX, cabinStartY + cabinLenY * 0.5, clearance + bodyH + cabinH - 6],
+            { stroke: STROKE_SECONDARY, width: LW.thin },
+          ),
+          // Headlights on visible front-left face (y = d).
+          isoEllipse(w * 0.2, d, clearance + bodyH * 0.55, 10, 6, { fill: FILL_LIGHT, sw: LW.thin }),
+          isoEllipse(w * 0.8, d, clearance + bodyH * 0.55, 10, 6, { fill: FILL_LIGHT, sw: LW.thin }),
+          // Visible wheels on front-right side (x = w) resting at ground level.
+          isoEllipse(w, d * 0.22, wheelZ, wheelRx, wheelRy, { fill: FILL_LIGHT, sw: LW.medium }),
+          isoEllipse(w, d * 0.22, wheelZ, wheelRx * 0.45, wheelRy * 0.45, { stroke: STROKE_SECONDARY, sw: LW.thin }),
+          isoEllipse(w, d * 0.78, wheelZ, wheelRx, wheelRy, { fill: FILL_LIGHT, sw: LW.medium }),
+          isoEllipse(w, d * 0.78, wheelZ, wheelRx * 0.45, wheelRy * 0.45, { stroke: STROKE_SECONDARY, sw: LW.thin }),
+        ].join(""),
+        bbox: isoBBox(w, d, h),
+        dimensions_cm: { width: w, depth: d },
+      };
+    },
+  }),
   isoSymbol("table_iso", "Table (isometric)", ["table iso", "axonometric", "桌子軸測", "桌子轴测"], "furniture", 120, 70, 75, (w, d) =>
     [isoBox(7, 7, 71, [8, 8, 0]), isoBox(7, 7, 71, [w - 15, 8, 0]), isoBox(7, 7, 71, [8, d - 15, 0]), isoBox(7, 7, 71, [w - 15, d - 15, 0])].join(""),
   ),
@@ -157,18 +267,52 @@ export const axonometricSymbols = [
     id: "north_iso",
     name: "North arrow (isometric)",
     aliases: ["iso north", "axonometric", "軸測指北", "轴测指北"],
-    description: "Isometric north arrow.",
+    description: "Isometric north arrow centered on the origin.",
     view: "axonometric",
     category: "annotation",
     default_params: { size_cm: 40 },
     param_schema: { size_cm: dim(40, 20, 80, "Size.") },
-    orientation_notes: "Insertion at arrow origin. North follows the isometric −Y ground axis.",
+    orientation_notes: "Insertion at arrow centre. North points along the isometric −Y ground axis.",
     draw: (params) => {
       const s = num(params, "size_cm");
+      const tail = iso(0, s * 0.5, 0);
+      const tip = iso(0, -s * 0.5, 0);
+      const leftBarb = iso(-s * 0.22, -s * 0.14, 0);
+      const rightBarb = iso(s * 0.22, -s * 0.14, 0);
+      const notch = iso(0, -s * 0.26, 0);
+      const labelPt = iso(0, -s * 0.72, 0);
+      const pts = [tail, tip, leftBarb, rightBarb, labelPt];
+      const pad = Math.max(8, s * 0.22);
       return {
-        inner: [isoLine([0, 0, 0], [0, -s, 0]), isoLine([0, -s, 0], [-6, -s + 10, 0]), isoLine([0, -s, 0], [6, -s + 10, 0])].join(""),
-        bbox: isoBBox(20, s, 4),
-        dimensions_cm: { width: 20, depth: s },
+        inner: [
+          isoLine([0, s * 0.5, 0], [0, -s * 0.26, 0], { stroke: STROKE_CUT, width: LW.medium }),
+          isoLine([-s * 0.16, s * 0.12, 0], [s * 0.16, s * 0.12, 0], { stroke: STROKE_SECONDARY, width: LW.thin }),
+          polyline(
+            [
+              [tip.x, tip.y],
+              [leftBarb.x, leftBarb.y],
+              [notch.x, notch.y],
+              [rightBarb.x, rightBarb.y],
+            ],
+            { stroke: STROKE_CUT, fill: FILL_LIGHT, sw: LW.medium, close: true },
+          ),
+          polyline(
+            [
+              [tip.x, tip.y],
+              [notch.x, notch.y],
+              [rightBarb.x, rightBarb.y],
+            ],
+            { stroke: STROKE_CUT, fill: FILL_SOLID, sw: LW.thin, close: true },
+          ),
+          text(labelPt.x, labelPt.y, "N", { size: Math.max(10, s * 0.28), weight: "bold", fill: STROKE_CUT }),
+        ].join(""),
+        bbox: {
+          minX: Math.min(...pts.map((p) => p.x)) - pad,
+          minY: Math.min(...pts.map((p) => p.y)) - pad,
+          maxX: Math.max(...pts.map((p) => p.x)) + pad,
+          maxY: Math.max(...pts.map((p) => p.y)) + pad,
+        },
+        dimensions_cm: { width: s, depth: s },
       };
     },
   }),

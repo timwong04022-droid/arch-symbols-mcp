@@ -116,5 +116,16 @@ describe("built-in symbol library", () => {
 
     const isoFigure = renderSymbol(registry, "figure_iso");
     assert.match(isoFigure.svg, /<circle /);
+
+    const isoNorth = renderSymbol(registry, "north_iso");
+    assert.match(isoNorth.svg, />N<\/text>/);
+    assert.ok(isoNorth.rendered.bbox.minX < 0 && isoNorth.rendered.bbox.maxX > 0, "north_iso should be centered on X");
+    assert.ok(isoNorth.rendered.bbox.minY < 0 && isoNorth.rendered.bbox.maxY > 0, "north_iso should be centered on Y");
+
+    const isoStair = renderSymbol(registry, "stair_iso");
+    assert.match(isoStair.svg, /<polygon /);
+
+    const isoCar = renderSymbol(registry, "car_iso");
+    assert.match(isoCar.svg, /<ellipse /);
   });
 });

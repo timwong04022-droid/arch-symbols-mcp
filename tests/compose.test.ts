@@ -121,4 +121,82 @@ describe("compose_svg", () => {
     assert.match(svg, /<line x1="280" y1="570" x2="280" y2="730"/);
     assert.match(svg, /data-symbol="door_pocket" transform="translate\(280 570\) rotate\(270\)"/);
   });
+
+  it("auto-splits walls for embedded openings and renders dimensions and room labels", () => {
+    const result = composeSvg(registry, {
+      walls: [
+        {
+          x1: 0,
+          y1: 0,
+          x2: 400,
+          y2: 0,
+          thickness_cm: 12,
+          openings: [{ id: "window_sliding", offset_cm: 125, params: { width_cm: 150 } }],
+        },
+        {
+          x1: 400,
+          y1: 0,
+          x2: 400,
+          y2: 300,
+          thickness_cm: 12,
+          openings: [{ id: "door_single", offset_cm: 100, params: { width_cm: 90 }, label: "D1" }],
+        },
+      ],
+      symbols: [{ id: "bed_queen", x: 200, y: 150 }],
+      dimensions: [
+        { x1: 0, y1: 0, x2: 400, y2: 0, offset_cm: 24 },
+        { x1: 400, y1: 0, x2: 400, y2: 300, offset_cm: 24 },
+      ],
+      room_labels: [{ name: "Bedroom", x: 200, y: 260, area_m2: 12.0 }],
+    });
+
+    const check = isWellFormedSvg(result.svg);
+    assert.equal(check.ok, true, check.reason);
+    assert.match(result.svg, /data-symbol="window_sliding" transform="translate\(125 0\)"/);
+    assert.match(result.svg, /data-symbol="door_single" transform="translate\(400 100\) rotate\(90\)"/);
+    assert.match(result.svg, />D1<\/text>/);
+    assert.match(result.svg, /data-annotation="dimension"/);
+    assert.match(result.svg, />4\.00 m<\/text>/);
+    assert.match(result.svg, />3\.00 m<\/text>/);
+    assert.match(result.svg, /data-room-label="Bedroom"/);
+    assert.match(result.svg, />12 m²<\/text>/);
+    assert.equal(result.placed.length, 3);
+
+    assert.throws(
+      () =>
+        composeSvg(registry, {
+          walls: [
+            {
+              x1: 0,
+              y1: 0,
+              x2: 100,
+              y2: 0,
+              openings: [{ id: "window_sliding", offset_cm: 20, params: { width_cm: 120 } }],
+            },
+          ],
+          symbols: [],
+        }),
+      /does not fit/,
+    );
+
+    assert.throws(
+      () =>
+        composeSvg(registry, {
+          walls: [
+            {
+              x1: 0,
+              y1: 0,
+              x2: 200,
+              y2: 0,
+              openings: [
+                { id: "door_single", offset_cm: 20, params: { width_cm: 90 } },
+                { id: "window_fixed", offset_cm: 80, params: { width_cm: 80 } },
+              ],
+            },
+          ],
+          symbols: [],
+        }),
+      /overlap/,
+    );
+  });
 });

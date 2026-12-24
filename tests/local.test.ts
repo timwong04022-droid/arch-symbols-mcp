@@ -47,4 +47,42 @@ describe("local SVG folder hook", () => {
     assert.match(result.svg, /data-symbol="local_planter"/);
     assert.match(result.svg, /data-symbol="bench"/);
   });
+
+  it("scales local SVG symbols to manifest dimensions_cm", async () => {
+    const { mkdtempSync, rmSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "arch-symbols-local-"));
+    try {
+      writeFileSync(
+        join(dir, "mm-table.svg"),
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect x="0" y="0" width="1200" height="600" stroke="#111"/></svg>`,
+      );
+      writeFileSync(
+        join(dir, "manifest.json"),
+        JSON.stringify({
+          symbols: [
+            {
+              id: "scaled_table",
+              file: "mm-table.svg",
+              name: "Scaled Table",
+              dimensions_cm: { width: 120, depth: 60 },
+              insertion_point: { x: 60, y: 30 },
+            },
+          ],
+        }),
+      );
+      const customRegistry = new SymbolRegistry(dir);
+      const { rendered, svg } = renderSymbol(customRegistry, "scaled_table");
+      assert.equal(rendered.dimensions_cm.width, 120);
+      assert.equal(rendered.dimensions_cm.depth, 60);
+      assert.equal(rendered.bbox.minX, -60);
+      assert.equal(rendered.bbox.maxX, 60);
+      assert.equal(rendered.bbox.minY, -30);
+      assert.equal(rendered.bbox.maxY, 30);
+      assert.match(svg, /width="120" height="60" viewBox="0 0 1200 600"/);
+      assert.equal(isWellFormedSvg(svg).ok, true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

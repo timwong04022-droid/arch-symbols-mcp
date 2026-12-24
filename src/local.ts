@@ -107,18 +107,29 @@ function loadManifest(dir: string): Map<string, LocalManifestEntry> {
   return map;
 }
 
-function renderLocal(svgText: string, insertion: PointCm): (params: Record<string, unknown>) => SymbolRender {
+function renderLocal(
+  svgText: string,
+  insertion: PointCm,
+  dimensions?: DimensionsCm,
+): (params: Record<string, unknown>) => SymbolRender {
   const metrics = parseSvgMetrics(svgText);
-  const { minX, minY, width, height } = metrics.viewBox;
+  const { minX, minY, width: vbWidth, height: vbHeight } = metrics.viewBox;
+  const targetWidth = dimensions && dimensions.width > 0 ? dimensions.width : vbWidth;
+  const targetHeight = dimensions && dimensions.depth > 0 ? dimensions.depth : vbHeight;
+  const scaleX = vbWidth > 0 ? targetWidth / vbWidth : 1;
+  const scaleY = vbHeight > 0 ? targetHeight / vbHeight : 1;
+  const scaledMinX = minX * scaleX;
+  const scaledMinY = minY * scaleY;
+  const preserve = dimensions ? ` preserveAspectRatio="none"` : "";
   return () => ({
-    inner: `<g transform="translate(${-insertion.x} ${-insertion.y})"><svg x="${minX}" y="${minY}" width="${width}" height="${height}" viewBox="${minX} ${minY} ${width} ${height}" overflow="visible">${metrics.inner}</svg></g>`,
+    inner: `<g transform="translate(${-insertion.x} ${-insertion.y})"><svg x="${scaledMinX}" y="${scaledMinY}" width="${targetWidth}" height="${targetHeight}" viewBox="${minX} ${minY} ${vbWidth} ${vbHeight}"${preserve} overflow="visible">${metrics.inner}</svg></g>`,
     bbox: {
-      minX: minX - insertion.x,
-      minY: minY - insertion.y,
-      maxX: minX - insertion.x + width,
-      maxY: minY - insertion.y + height,
+      minX: scaledMinX - insertion.x,
+      minY: scaledMinY - insertion.y,
+      maxX: scaledMinX - insertion.x + targetWidth,
+      maxY: scaledMinY - insertion.y + targetHeight,
     },
-    dimensions_cm: { width, depth: height },
+    dimensions_cm: { width: targetWidth, depth: targetHeight },
     insertion_point: { x: 0, y: 0 },
     params: {},
   });
@@ -175,11 +186,11 @@ export function loadLocalSymbols(dirPath: string): SymbolDefinition[] {
       insertion_point: insertion,
       orientation_notes:
         meta?.orientation_notes ??
-        "Local SVG; 1 unit is treated as 1 cm when the artwork was authored that way. Insertion defaults to the SVG origin unless manifest.json overrides it.",
+        "Local SVG; scaled to manifest dimensions_cm when provided, otherwise 1 SVG unit is treated as 1 cm. Insertion defaults to the SVG origin unless manifest.json overrides it.",
       source: "local",
       attribution: meta?.attribution,
       license: meta?.license,
-      render: renderLocal(svgText, insertion),
+      render: renderLocal(svgText, insertion, meta?.dimensions_cm),
     });
   }
 

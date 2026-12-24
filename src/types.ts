@@ -90,12 +90,38 @@ export interface LocalManifest {
   symbols?: LocalManifestEntry[];
 }
 
+export interface WallOpening {
+  id: string;
+  offset_cm: number;
+  params?: Record<string, unknown>;
+  mirror_x?: boolean;
+  mirror_y?: boolean;
+  label?: string;
+}
+
 export interface WallSegment {
   x1: number;
   y1: number;
   x2: number;
   y2: number;
   thickness_cm?: number;
+  openings?: WallOpening[];
+}
+
+export interface DimensionLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  offset_cm?: number;
+  label?: string;
+}
+
+export interface RoomLabel {
+  name: string;
+  x: number;
+  y: number;
+  area_m2?: number;
 }
 
 export interface PlacedSymbol {
@@ -112,6 +138,8 @@ export interface PlacedSymbol {
 export interface ComposeOptions {
   symbols: PlacedSymbol[];
   walls?: WallSegment[];
+  dimensions?: DimensionLine[];
+  room_labels?: RoomLabel[];
   width_cm?: number;
   height_cm?: number;
   grid_cm?: number;
