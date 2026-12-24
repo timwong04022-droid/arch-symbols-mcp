@@ -96,4 +96,29 @@ describe("compose_svg", () => {
     assert.ok(entryGroup, "studio plan should include the Entry door group");
     assert.doesNotMatch(entryGroup[1], />Entry<\/text>/);
   });
+
+  it("aligns studio window openings, study doorway, and bathroom pocket door with walls", () => {
+    const svg = readFileSync(join(root, "examples", "studio-plan.svg"), "utf8");
+
+    assert.doesNotMatch(
+      svg,
+      /<line x1="70" y1="70" x2="970" y2="70"/,
+      "north exterior wall should split around the sliding window opening",
+    );
+    assert.match(svg, /<line x1="70" y1="70" x2="430" y2="70"/);
+    assert.match(svg, /<line x1="610" y1="70" x2="970" y2="70"/);
+
+    const casement = svg.match(/data-symbol="window_casement" transform="translate\(([^ )]+) ([^)]+)\)/);
+    assert.ok(casement, "studio plan should include the east casement window");
+    assert.equal(Number(casement[1]), 970);
+    assert.ok(Number(casement[2]) > 280, `east casement window y=${casement[2]} should clear the study wall (y=280)`);
+
+    assert.match(svg, /<line x1="700" y1="280" x2="720" y2="280"/);
+    assert.match(svg, /<line x1="800" y1="280" x2="970" y2="280"/);
+    assert.match(svg, /data-symbol="door_single" transform="translate\(720 280\)"/);
+
+    assert.match(svg, /<line x1="280" y1="430" x2="280" y2="490"/);
+    assert.match(svg, /<line x1="280" y1="570" x2="280" y2="730"/);
+    assert.match(svg, /data-symbol="door_pocket" transform="translate\(280 570\) rotate\(270\)"/);
+  });
 });
