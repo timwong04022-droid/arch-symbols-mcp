@@ -46,6 +46,23 @@ describe("search_symbols", () => {
     assert.ok(fridge.some((hit) => hit.id.startsWith("fridge")));
   });
 
+  it("finds existing symbols from common names that previously missed", () => {
+    const staircase = searchSymbols(registry, { query: "staircase" });
+    assert.ok(staircase.some((hit) => hit.id.startsWith("stair_")));
+
+    const loo = searchSymbols(registry, { query: "loo" });
+    assert.ok(loo.some((hit) => hit.id === "toilet" || hit.id.startsWith("toilet_")));
+
+    const washroom = searchSymbols(registry, { query: "洗手間" });
+    assert.ok(washroom.some((hit) => hit.id === "toilet" || hit.id.startsWith("toilet_")));
+
+    const loveseat = searchSymbols(registry, { query: "loveseat" });
+    assert.ok(loveseat.some((hit) => hit.id === "sofa_2" || hit.id === "sofa"));
+
+    const loveSeat = searchSymbols(registry, { query: "love seat" });
+    assert.ok(loveSeat.some((hit) => hit.id === "sofa_2" || hit.id === "sofa"));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);

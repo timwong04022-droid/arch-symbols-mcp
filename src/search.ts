@@ -24,6 +24,11 @@ const SYNONYMS: Record<string, string[]> = {
   tub: ["bathtub"],
   bike: ["bicycle"],
   bicycle: ["bike"],
+  staircase: ["stair"],
+  loo: ["toilet"],
+  洗手間: ["toilet"],
+  loveseat: ["sofa_2", "2 seat sofa", "sofa"],
+  "love seat": ["sofa_2", "2 seat sofa", "sofa"],
 };
 
 function normalize(value: string): string {
