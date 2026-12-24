@@ -9,23 +9,72 @@ export interface SearchQuery {
   limit?: number;
 }
 
+const SYNONYMS: Record<string, string[]> = {
+  people: ["person", "figure", "human"],
+  person: ["figure", "human", "people"],
+  human: ["figure", "person"],
+  axon: ["axonometric", "isometric", "iso"],
+  axonometric: ["isometric", "iso", "axon"],
+  isometric: ["iso", "axonometric"],
+  couch: ["sofa"],
+  wc: ["toilet"],
+  lavatory: ["toilet", "washbasin", "sink"],
+  fridge: ["refrigerator"],
+  refrigerator: ["fridge"],
+  tub: ["bathtub"],
+  bike: ["bicycle"],
+  bicycle: ["bike"],
+  staircase: ["stair"],
+  loo: ["toilet"],
+  洗手間: ["toilet"],
+  loveseat: ["sofa_2", "2 seat sofa", "sofa"],
+  "love seat": ["sofa_2", "2 seat sofa", "sofa"],
+};
+
 function normalize(value: string): string {
   return value.trim().toLowerCase();
 }
 
-function haystack(symbol: { id: string; name: string; aliases: string[]; description: string; category: string }): string {
-  return [symbol.id, symbol.name, symbol.category, symbol.description, ...symbol.aliases].join(" ").toLowerCase();
+function haystack(symbol: { id: string; name: string; aliases: string[]; description: string; category: string; view: string }): string {
+  return [symbol.id, symbol.name, symbol.category, symbol.view, symbol.description, ...symbol.aliases].join(" ").toLowerCase();
 }
 
-function score(symbol: { id: string; name: string; aliases: string[] }, query: string): number {
+function queryTerms(query: string): string[] {
+  const q = normalize(query);
+  if (!q) return [];
+  const terms = new Set<string>([q, ...(SYNONYMS[q] ?? [])]);
+  for (const part of q.split(/\s+/).filter(Boolean)) {
+    terms.add(part);
+    for (const synonym of SYNONYMS[part] ?? []) terms.add(synonym);
+  }
+  return [...terms];
+}
+
+function matchesQuery(symbol: { id: string; name: string; aliases: string[]; description: string; category: string; view: string }, query: string): boolean {
+  const hay = haystack(symbol);
+  const q = normalize(query);
+  if (!q) return true;
+  if (hay.includes(q)) return true;
+  const synonyms = SYNONYMS[q] ?? [];
+  if (synonyms.some((term) => hay.includes(term))) return true;
+  const parts = q.split(/\s+/).filter(Boolean);
+  if (parts.length > 1) {
+    return parts.every((part) => hay.includes(part) || (SYNONYMS[part] ?? []).some((term) => hay.includes(term)));
+  }
+  return false;
+}
+
+function score(symbol: { id: string; name: string; aliases: string[]; view: string }, query: string): number {
   const q = normalize(query);
   if (!q) return 1;
+  const terms = queryTerms(query);
   if (symbol.id.toLowerCase() === q) return 100;
   if (symbol.aliases.some((alias) => alias.toLowerCase() === q)) return 90;
   if (symbol.name.toLowerCase() === q) return 80;
   if (symbol.id.toLowerCase().startsWith(q)) return 70;
-  if (symbol.aliases.some((alias) => alias.toLowerCase().includes(q))) return 60;
-  if (symbol.name.toLowerCase().includes(q)) return 50;
+  if (symbol.aliases.some((alias) => terms.some((term) => alias.toLowerCase() === term || alias.toLowerCase().includes(term)))) return 60;
+  if (terms.some((term) => symbol.name.toLowerCase().includes(term))) return 50;
+  if (terms.some((term) => symbol.view.toLowerCase() === term || symbol.id.toLowerCase().includes(term))) return 40;
   return 10;
 }
 
@@ -38,7 +87,7 @@ export function searchSymbols(registry: SymbolRegistry, input: SearchQuery): Com
     .filter(source)
     .filter((symbol) => (input.category ? symbol.category === input.category : true))
     .filter((symbol) => (input.view ? symbol.view === input.view : true))
-    .filter((symbol) => (query ? haystack(symbol).includes(normalize(query)) : true))
+    .filter((symbol) => (query ? matchesQuery(symbol, query) : true))
     .sort((a, b) => score(b, query) - score(a, query) || a.id.localeCompare(b.id))
     .slice(0, limit)
     .map(compactSymbol);

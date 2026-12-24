@@ -1,6 +1,7 @@
 import { num } from "../params.js";
 import { LW, STROKE_CUT, STROKE_SECONDARY, bboxFromSize, circle, hatchRect, line, rect, text } from "../svg.js";
 import { defineSymbol } from "./define.js";
+import { drawElevationFigure, figureBBox } from "./figures.js";
 import { dim } from "./helpers.js";
 
 export const sectionSymbols = [
@@ -247,8 +248,8 @@ export const sectionSymbols = [
   defineSymbol({
     id: "figure_section",
     name: "Scale figure (section)",
-    aliases: ["section figure", "剖面人物", "比例人剖面"],
-    description: "Section/elevation scale figure.",
+    aliases: ["section figure", "people", "person", "剖面人物", "比例人剖面"],
+    description: "Section/elevation scale figure with head, torso, and limbs.",
     view: "section",
     category: "scale",
     default_params: { height_cm: 175 },
@@ -256,9 +257,10 @@ export const sectionSymbols = [
     orientation_notes: "Insertion at the feet. Head rises toward −Y.",
     draw: (params) => {
       const h = num(params, "height_cm");
+      const box = figureBBox(h, "stand");
       return {
-        inner: [circle(0, -h + 12, 12), line(0, -h + 24, 0, -h * 0.48), line(0, -h * 0.48, -10, 0), line(0, -h * 0.48, 10, 0)].join(""),
-        bbox: bboxFromSize(-16, -h - 2, 32, h + 6),
+        inner: drawElevationFigure(h, "stand"),
+        bbox: box,
         dimensions_cm: { width: 30, depth: h },
       };
     },

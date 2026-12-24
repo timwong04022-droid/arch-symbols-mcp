@@ -103,4 +103,29 @@ describe("built-in symbol library", () => {
     assert.throws(() => renderSymbol(registry, "door_single", { unknown: 1 }), ParamError);
     assert.throws(() => renderSymbol(registry, "missing_symbol"), /Unknown symbol/);
   });
+
+  it("draws scale figures and axonometric furniture as readable original geometry", () => {
+    const registry = new SymbolRegistry();
+    const standing = renderSymbol(registry, "figure_standing");
+    assert.match(standing.svg, /<polygon /);
+    assert.match(standing.svg, /<circle /);
+
+    const isoBed = renderSymbol(registry, "bed_queen_iso");
+    assert.match(isoBed.svg, /fill="#f4f4f4"/);
+    assert.match(isoBed.svg, /stroke-dasharray="3 2"/);
+
+    const isoFigure = renderSymbol(registry, "figure_iso");
+    assert.match(isoFigure.svg, /<circle /);
+
+    const isoNorth = renderSymbol(registry, "north_iso");
+    assert.match(isoNorth.svg, />N<\/text>/);
+    assert.ok(isoNorth.rendered.bbox.minX < 0 && isoNorth.rendered.bbox.maxX > 0, "north_iso should be centered on X");
+    assert.ok(isoNorth.rendered.bbox.minY < 0 && isoNorth.rendered.bbox.maxY > 0, "north_iso should be centered on Y");
+
+    const isoStair = renderSymbol(registry, "stair_iso");
+    assert.match(isoStair.svg, /<polygon /);
+
+    const isoCar = renderSymbol(registry, "car_iso");
+    assert.match(isoCar.svg, /<ellipse /);
+  });
 });

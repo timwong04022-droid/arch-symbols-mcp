@@ -77,7 +77,7 @@ export function createServer(registry: SymbolRegistry): McpServer {
       description:
         "Retrieve one symbol by id with optional parameter overrides. Returns computed dimensions in cm, insertion point, orientation notes, and standalone SVG markup.",
       inputSchema: {
-        id: z.string().describe("Symbol id, e.g. door_single or 馬桶 via search first."),
+        id: z.string().describe("Symbol id from search_symbols, e.g. door_single or toilet."),
         params: z.record(z.unknown()).optional().describe("Optional parameter overrides matching the symbol param_schema."),
       },
     },
@@ -114,7 +114,7 @@ export function createServer(registry: SymbolRegistry): McpServer {
     {
       title: "Compose SVG diagram",
       description:
-        "Compose placed symbols, optional wall segments, grid, title, scale bar, and north arrow into one real-scale SVG floor plan or diagram. Coordinates and sizes are centimetres.",
+        "Compose placed symbols, wall segments (with optional auto-split openings for doors/windows), dimension lines, room labels, grid, title, scale bar, and north arrow into one real-scale SVG floor plan or diagram. Coordinates and sizes are centimetres. Placement labels stay upright even when a symbol is mirrored or rotated.",
       inputSchema: {
         symbols: z
           .array(
@@ -138,10 +138,47 @@ export function createServer(registry: SymbolRegistry): McpServer {
               x2: z.number(),
               y2: z.number(),
               thickness_cm: z.number().optional(),
+              openings: z
+                .array(
+                  z.object({
+                    id: z.string().describe("Door or window symbol id, e.g. door_single or window_sliding."),
+                    offset_cm: z.number().min(0).describe("Distance along the wall from (x1, y1) to the opening start in cm."),
+                    params: z.record(z.unknown()).optional(),
+                    mirror_x: z.boolean().optional(),
+                    mirror_y: z.boolean().optional(),
+                    label: z.string().optional(),
+                  }),
+                )
+                .optional()
+                .describe("Optional doors/windows embedded along this wall; automatically splits the wall and aligns rotation and wall thickness."),
             }),
           )
           .optional()
-          .describe("Optional wall centreline segments with thickness in cm."),
+          .describe("Optional wall centreline segments with thickness in cm and optional embedded openings."),
+        dimensions: z
+          .array(
+            z.object({
+              x1: z.number(),
+              y1: z.number(),
+              x2: z.number(),
+              y2: z.number(),
+              offset_cm: z.number().optional().describe("Perpendicular offset in cm (positive offsets outward for clockwise walls). Default 28."),
+              label: z.string().optional().describe("Optional text override; defaults to formatted length in m or cm."),
+            }),
+          )
+          .optional()
+          .describe("Optional ISO-style dimension lines with extension lines and 45° ticks."),
+        room_labels: z
+          .array(
+            z.object({
+              name: z.string(),
+              x: z.number(),
+              y: z.number(),
+              area_m2: z.number().positive().optional().describe("Optional room area in square metres."),
+            }),
+          )
+          .optional()
+          .describe("Optional centered room name and area (m²) annotations."),
         width_cm: z.number().positive().optional(),
         height_cm: z.number().positive().optional(),
         grid_cm: z.number().positive().optional(),

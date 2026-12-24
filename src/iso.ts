@@ -1,4 +1,4 @@
-import { LW, STROKE, STROKE_CUT, line, n, polyline } from "./svg.js";
+import { FILL_LIGHT, LW, STROKE, STROKE_CUT, STROKE_SECONDARY, ellipse, line, n, polyline } from "./svg.js";
 
 const COS30 = Math.cos(Math.PI / 6);
 const SIN30 = Math.sin(Math.PI / 6);
@@ -33,22 +33,44 @@ export function isoBox(width: number, depth: number, height: number, origin: [nu
     g: p(width, depth, height),
     h: p(0, depth, height),
   };
-  const edge = (u: { x: number; y: number }, v: { x: number; y: number }, cut = false) =>
+  const hidden = (u: { x: number; y: number }, v: { x: number; y: number }) =>
+    line(u.x, u.y, v.x, v.y, { stroke: STROKE_SECONDARY, width: LW.thin, dash: "3 2" });
+  const visible = (u: { x: number; y: number }, v: { x: number; y: number }, cut = false) =>
     line(u.x, u.y, v.x, v.y, { stroke: cut ? STROKE_CUT : STROKE, width: cut ? LW.cut : LW.medium });
+  const face = (pts: Array<{ x: number; y: number }>, fill: string) =>
+    polyline(
+      pts.map((pt) => [pt.x, pt.y] as [number, number]),
+      { fill, sw: 0.01, stroke: fill, close: true },
+    );
   return [
-    edge(corners.a, corners.b),
-    edge(corners.b, corners.c),
-    edge(corners.c, corners.d),
-    edge(corners.d, corners.a),
-    edge(corners.e, corners.f),
-    edge(corners.f, corners.g),
-    edge(corners.g, corners.h),
-    edge(corners.h, corners.e),
-    edge(corners.a, corners.e),
-    edge(corners.b, corners.f),
-    edge(corners.c, corners.g),
-    edge(corners.d, corners.h),
+    hidden(corners.a, corners.b),
+    hidden(corners.a, corners.d),
+    hidden(corners.a, corners.e),
+    face([corners.d, corners.c, corners.g, corners.h], "#ffffff"),
+    face([corners.b, corners.c, corners.g, corners.f], "#fafafa"),
+    face([corners.e, corners.f, corners.g, corners.h], FILL_LIGHT),
+    visible(corners.b, corners.c),
+    visible(corners.c, corners.d),
+    visible(corners.e, corners.f),
+    visible(corners.f, corners.g),
+    visible(corners.g, corners.h),
+    visible(corners.h, corners.e),
+    visible(corners.b, corners.f),
+    visible(corners.c, corners.g),
+    visible(corners.d, corners.h),
   ].join("");
+}
+
+export function isoEllipse(
+  x: number,
+  y: number,
+  z: number,
+  rx: number,
+  ry: number,
+  opts: { stroke?: string; fill?: string; sw?: number } = {},
+): string {
+  const p = iso(x, y, z);
+  return ellipse(p.x, p.y, rx, ry, opts);
 }
 
 export function isoBBox(width: number, depth: number, height: number): {

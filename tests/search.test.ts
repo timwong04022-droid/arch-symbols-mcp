@@ -31,6 +31,38 @@ describe("search_symbols", () => {
     assert.ok(sliding.some((hit) => hit.id === "door_sliding"));
   });
 
+  it("finds common English synonyms and axonometric shorthand", () => {
+    const people = searchSymbols(registry, { query: "people" });
+    assert.ok(people.some((hit) => hit.id === "figure_standing" || hit.id === "scale_figure_elevation"));
+
+    const couch = searchSymbols(registry, { query: "couch" });
+    assert.ok(couch.some((hit) => hit.id.startsWith("sofa")));
+
+    const axon = searchSymbols(registry, { query: "axon" });
+    assert.ok(axon.length >= 1);
+    assert.ok(axon.every((hit) => hit.view === "axonometric" || hit.id.includes("iso") || hit.aliases.some((alias) => /axon|iso/i.test(alias))));
+
+    const fridge = searchSymbols(registry, { query: "refrigerator" });
+    assert.ok(fridge.some((hit) => hit.id.startsWith("fridge")));
+  });
+
+  it("finds existing symbols from common names that previously missed", () => {
+    const staircase = searchSymbols(registry, { query: "staircase" });
+    assert.ok(staircase.some((hit) => hit.id.startsWith("stair_")));
+
+    const loo = searchSymbols(registry, { query: "loo" });
+    assert.ok(loo.some((hit) => hit.id === "toilet" || hit.id.startsWith("toilet_")));
+
+    const washroom = searchSymbols(registry, { query: "洗手間" });
+    assert.ok(washroom.some((hit) => hit.id === "toilet" || hit.id.startsWith("toilet_")));
+
+    const loveseat = searchSymbols(registry, { query: "loveseat" });
+    assert.ok(loveseat.some((hit) => hit.id === "sofa_2" || hit.id === "sofa"));
+
+    const loveSeat = searchSymbols(registry, { query: "love seat" });
+    assert.ok(loveSeat.some((hit) => hit.id === "sofa_2" || hit.id === "sofa"));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);
