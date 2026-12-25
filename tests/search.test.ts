@@ -63,6 +63,50 @@ describe("search_symbols", () => {
     assert.ok(loveSeat.some((hit) => hit.id === "sofa_2" || hit.id === "sofa"));
   });
 
+  it("finds existing symbols from additional missed common names", () => {
+    const television = searchSymbols(registry, { query: "television" });
+    assert.ok(television.some((hit) => hit.id === "tv_console"));
+
+    const telly = searchSymbols(registry, { query: "telly" });
+    assert.ok(telly.some((hit) => hit.id === "tv_console"));
+
+    const bookshelfHant = searchSymbols(registry, { query: "書櫃" });
+    assert.ok(bookshelfHant.some((hit) => hit.id === "bookshelf"));
+
+    const bookshelfHans = searchSymbols(registry, { query: "书柜" });
+    assert.ok(bookshelfHans.some((hit) => hit.id === "bookshelf"));
+
+    const deskYue = searchSymbols(registry, { query: "書枱" });
+    assert.ok(deskYue.some((hit) => hit.id === "desk"));
+
+    const showerHant = searchSymbols(registry, { query: "花灑" });
+    assert.ok(showerHant.some((hit) => hit.id === "shower"));
+
+    const showerHans = searchSymbols(registry, { query: "花洒" });
+    assert.ok(showerHans.some((hit) => hit.id === "shower"));
+
+    const toiletHans = searchSymbols(registry, { query: "厕所" });
+    assert.ok(toiletHans.some((hit) => hit.id === "toilet"));
+
+    const toiletHant = searchSymbols(registry, { query: "廁所" });
+    assert.ok(toiletHant.some((hit) => hit.id === "toilet"));
+
+    const urinal = searchSymbols(registry, { query: "尿兜" });
+    assert.ok(urinal.some((hit) => hit.id === "urinal"));
+
+    const pillar = searchSymbols(registry, { query: "pillar" });
+    assert.ok(pillar.some((hit) => hit.id.startsWith("column_")));
+
+    const steps = searchSymbols(registry, { query: "steps" });
+    assert.ok(steps.some((hit) => hit.id.startsWith("stair_")));
+
+    const doorway = searchSymbols(registry, { query: "doorway" });
+    assert.ok(doorway.some((hit) => hit.id.startsWith("door_")));
+
+    const scalebar = searchSymbols(registry, { query: "scalebar" });
+    assert.ok(scalebar.some((hit) => hit.id === "scale_bar"));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);
