@@ -1,5 +1,7 @@
 # arch-symbols-mcp
 
+[![timwong04022-droid/arch-symbols-mcp MCP server](https://glama.ai/mcp/servers/timwong04022-droid/arch-symbols-mcp/badges/score.svg)](https://glama.ai/mcp/servers/timwong04022-droid/arch-symbols-mcp)
+
 Open-source parametric architectural symbols MCP server for LLMs. Search, generate, and compose real-scale SVG floor-plan, elevation, section, axonometric, and annotation symbols from Claude Desktop, Cursor, and other MCP clients.
 
 **1 SVG unit = 1 centimetre.** Every built-in symbol is original code-generated geometry. Drawings follow an ISO 7519-style lineweight hierarchy and Neufert / ISO metric default sizes.
@@ -217,6 +219,13 @@ The loader scans the directory (and subfolders) for `.svg` files. If `manifest.j
 This repository does **not** bundle third-party symbol files. If you load artwork from elsewhere, respect that artwork's license and attribution.
 
 When `dimensions_cm` is omitted, 1 local SVG unit is treated as 1 cm.
+
+## Glama MCP directory
+
+`arch-symbols-mcp` is listed on [Glama](https://glama.ai/mcp/servers/timwong04022-droid/arch-symbols-mcp), where you can:
+
+- browse the server's tools, schemas, and quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## Development
 
