@@ -29,6 +29,20 @@ const SYNONYMS: Record<string, string[]> = {
   洗手間: ["toilet"],
   loveseat: ["sofa_2", "2 seat sofa", "sofa"],
   "love seat": ["sofa_2", "2 seat sofa", "sofa"],
+  television: ["tv_console", "tv"],
+  telly: ["tv_console", "tv"],
+  書櫃: ["bookshelf"],
+  书柜: ["bookshelf"],
+  書枱: ["desk"],
+  花灑: ["shower"],
+  花洒: ["shower"],
+  厕所: ["toilet"],
+  廁所: ["toilet"],
+  尿兜: ["urinal"],
+  pillar: ["column"],
+  steps: ["stair"],
+  doorway: ["door"],
+  scalebar: ["scale_bar", "scale bar"],
 };
 
 function normalize(value: string): string {
