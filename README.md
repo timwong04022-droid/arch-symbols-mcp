@@ -47,6 +47,8 @@ Or run from GitHub without a global install:
 npx -y github:timwong04022-droid/arch-symbols-mcp
 ```
 
+`npm start` and `npx -y github:timwong04022-droid/arch-symbols-mcp` stay open in a terminal while they wait for an MCP client on stdio. The process writes `arch-symbols-mcp running on stdio` to stderr; that is normal. `--version` prints the version and exits.
+
 > **First-run tip:** Because `npx` fetches and compiles the TypeScript package on first run, some MCP clients may time out during initial startup. If that happens, warm the cache once in your terminal with:
 > ```bash
 > npx -y github:timwong04022-droid/arch-symbols-mcp --version
@@ -95,7 +97,11 @@ With a local symbol folder:
 
 ### Claude Desktop
 
-`claude_desktop_config.json`:
+Edit `claude_desktop_config.json` at:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`
 
 ```json
 {
@@ -110,7 +116,21 @@ With a local symbol folder:
 
 ### VS Code / Windsurf / other MCP clients
 
-Use the same command and args as Claude Desktop. In VS Code, add the server under MCP settings or `.vscode/mcp.json` with `"command": "npx"` and `"args": ["-y", "github:timwong04022-droid/arch-symbols-mcp"]`.
+Cursor and Claude Desktop use a top-level `"mcpServers"` object. Newer VS Code Copilot MCP config uses that same portable `"mcpServers"` format. Workspace `.vscode/mcp.json` uses a top-level `"servers"` object, and stdio servers should include `"type": "stdio"`:
+
+```json
+{
+  "servers": {
+    "arch-symbols": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "github:timwong04022-droid/arch-symbols-mcp"]
+    }
+  }
+}
+```
+
+Windsurf and other MCP clients can use the same `npx` command and args as Claude Desktop.
 
 You can also set `ARCH_SYMBOLS_LOCAL_DIR` instead of `--local-dir`.
 
