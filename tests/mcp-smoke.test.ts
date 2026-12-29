@@ -93,8 +93,29 @@ describe("stdio MCP handshake", () => {
       assert.equal(init.result.serverInfo.name, "arch-symbols-mcp");
 
       const listed = byId.get(2);
-      const toolNames = (listed?.result?.tools ?? []).map((tool: { name: string }) => tool.name).sort();
+      const tools = (listed?.result?.tools ?? []) as Array<{
+        name: string;
+        annotations?: {
+          readOnlyHint?: boolean;
+          destructiveHint?: boolean;
+          idempotentHint?: boolean;
+          openWorldHint?: boolean;
+        };
+        inputSchema?: { properties?: Record<string, { description?: string }> };
+      }>;
+      const toolNames = tools.map((tool) => tool.name).sort();
       assert.deepEqual(toolNames, ["compose_svg", "get_symbol", "list_categories", "search_symbols"]);
+      for (const tool of tools) {
+        assert.deepEqual(tool.annotations, {
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        });
+        for (const [prop, schema] of Object.entries(tool.inputSchema?.properties ?? {})) {
+          assert.ok(schema.description && schema.description.length > 0, `${tool.name}.${prop} should have a description`);
+        }
+      }
 
       const categories = byId.get(3);
       const categoryText = categories?.result?.content?.[0]?.text as string;
