@@ -1,5 +1,5 @@
 import { num, str } from "../params.js";
-import { STROKE_SECONDARY, bboxFromSize, circle, line, polar, rect, text } from "../svg.js";
+import { LW, STROKE_SECONDARY, bboxFromSize, circle, hatchRect, line, polar, rect, text } from "../svg.js";
 import { defineSymbol } from "./define.js";
 
 const BED_PRESETS: Record<string, { width: number; depth: number }> = {
@@ -234,6 +234,43 @@ export const furnitureSymbols = [
       return {
         inner: parts.join(""),
         bbox: bboxFromSize(-w / 2 - 2, -d / 2 - 2, w + 4, d + 16),
+        dimensions_cm: { width: w, depth: d },
+      };
+    },
+  }),
+
+  defineSymbol({
+    id: "fireplace",
+    name: "Fireplace",
+    aliases: ["fireplace", "hearth", "壁爐", "壁炉"],
+    description: "Plan-view fireplace with chimney breast, firebox, and hearth.",
+    view: "plan",
+    category: "furniture",
+    default_params: { width_cm: 120, depth_cm: 50 },
+    param_schema: {
+      width_cm: { type: "number", description: "Fireplace width in centimetres.", default: 120, min: 80, max: 220 },
+      depth_cm: { type: "number", description: "Overall depth including hearth in centimetres.", default: 50, min: 40, max: 80 },
+    },
+    orientation_notes: "Insertion at fireplace centre. Opening and hearth face +Y; chimney breast faces −Y.",
+    draw: (params) => {
+      const w = num(params, "width_cm");
+      const d = num(params, "depth_cm");
+      const hearth = Math.min(16, d * 0.32);
+      const breast = d - hearth;
+      const fireW = w * 0.52;
+      const fireD = breast * 0.55;
+      const fireX = -fireW / 2;
+      const fireY = -d / 2 + (breast - fireD) / 2;
+      const inner = [
+        rect(-w / 2, -d / 2, w, breast, { sw: LW.medium }),
+        rect(-w / 2 - 4, -d / 2 + breast, w + 8, hearth, { sw: LW.medium }),
+        rect(fireX, fireY, fireW, fireD, { sw: LW.thin }),
+        hatchRect(fireX, fireY, fireW, fireD, 5),
+        line(-w / 2, -d / 2 + breast, w / 2, -d / 2 + breast, { width: LW.thin }),
+      ].join("");
+      return {
+        inner,
+        bbox: bboxFromSize(-w / 2 - 6, -d / 2 - 2, w + 12, d + 4),
         dimensions_cm: { width: w, depth: d },
       };
     },

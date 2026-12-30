@@ -128,4 +128,17 @@ describe("built-in symbol library", () => {
     const isoCar = renderSymbol(registry, "car_iso");
     assert.match(isoCar.svg, /<ellipse /);
   });
+
+  it("renders cupboard, microwave, and fireplace as SVG", () => {
+    const registry = new SymbolRegistry();
+    for (const id of ["cupboard", "microwave", "fireplace"]) {
+      const { svg, rendered } = renderSymbol(registry, id);
+      const check = isWellFormedSvg(svg);
+      assert.equal(check.ok, true, `${id}: ${check.reason}`);
+      assert.match(svg, /<svg/);
+      assert.match(svg, /data-units="cm"/);
+      assert.ok(rendered.dimensions_cm.width > 0);
+      assert.ok(rendered.dimensions_cm.depth > 0);
+    }
+  });
 });
