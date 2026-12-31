@@ -2,7 +2,7 @@
 
 Parametric architectural symbols MCP server for LLMs.
 Units: 1 SVG unit = 1 cm. Insertion point of every symbol is (0, 0).
-Library: 228 original built-in symbols.
+Library: 231 original built-in symbols.
 Views: `plan` | `elevation` | `section` | `axonometric` | `annotation`.
 Style: ISO 7519-style lineweights — cut `#111111`, projection `#1a1a1a`, thin/dashed `#666666` / `#888888`.
 Default sizes follow Neufert / ISO metric planning dimensions.

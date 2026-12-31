@@ -16,11 +16,11 @@ Open-source parametric architectural symbols MCP server for LLMs. Search, genera
 
 ## 繁體中文概述
 
-`arch-symbols-mcp` 是給大型語言模型使用的建築符號 MCP 伺服器。內建 228 個原創參數化符號，涵蓋平面、立面、剖面、軸測與註解。可用中英文（含繁體／簡體）搜尋，依真實公分尺寸產生 SVG，並透過自動開門窗洞、尺寸標註線與房間面積標籤組成圖面。座標單位為 1 SVG 單位 = 1 cm。符號僅供概念／示意，不可直接作為施工圖。
+`arch-symbols-mcp` 是給大型語言模型使用的建築符號 MCP 伺服器。內建 231 個原創參數化符號，涵蓋平面、立面、剖面、軸測與註解。可用中英文（含繁體／簡體）搜尋，依真實公分尺寸產生 SVG，並透過自動開門窗洞、尺寸標註線與房間面積標籤組成圖面。座標單位為 1 SVG 單位 = 1 cm。符號僅供概念／示意，不可直接作為施工圖。
 
 ## What it does
 
-- Built-in parametric library of 228 symbols across `plan`, `elevation`, `section`, `axonometric`, and `annotation`
+- Built-in parametric library of 231 symbols across `plan`, `elevation`, `section`, `axonometric`, and `annotation`
 - ISO 7519-style lineweights: cut `#111111`, projection `#1a1a1a`, secondary/dashed `#666666` / `#888888`
 - Smart `compose_svg` layout helpers: auto-split `walls[].openings` (aligns door/window rotation and wall thickness automatically), ISO `dimensions` lines, and `room_labels` with `m²` areas
 - Bilingual metadata: English plus Traditional and Simplified Chinese aliases (`單開門`, `推拉門`, `馬桶`, `樓梯`, `指北針`, …)
@@ -214,7 +214,7 @@ Search in Chinese: `search_symbols` with `{ "query": "馬桶" }` or `{ "query": 
 
 ## Built-in library
 
-The starter library contains 228 original parametric symbols. Use `list_categories` or `search_symbols` for the live inventory.
+The starter library contains 231 original parametric symbols. Use `list_categories` or `search_symbols` for the live inventory.
 
 | View | Coverage |
 | --- | --- |

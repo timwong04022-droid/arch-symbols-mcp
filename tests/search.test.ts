@@ -107,6 +107,35 @@ describe("search_symbols", () => {
     assert.ok(scalebar.some((hit) => hit.id === "scale_bar"));
   });
 
+  it("finds cupboard, microwave, and fireplace by English and Chinese aliases", () => {
+    const cupboard = searchSymbols(registry, { query: "cupboard" });
+    assert.ok(cupboard.some((hit) => hit.id === "cupboard"));
+
+    const cupboardHant = searchSymbols(registry, { query: "碗櫃" });
+    assert.ok(cupboardHant.some((hit) => hit.id === "cupboard"));
+
+    const cupboardHans = searchSymbols(registry, { query: "碗柜" });
+    assert.ok(cupboardHans.some((hit) => hit.id === "cupboard"));
+
+    const microwave = searchSymbols(registry, { query: "microwave" });
+    assert.ok(microwave.some((hit) => hit.id === "microwave"));
+
+    const microwaveHant = searchSymbols(registry, { query: "微波爐" });
+    assert.ok(microwaveHant.some((hit) => hit.id === "microwave"));
+
+    const microwaveHans = searchSymbols(registry, { query: "微波炉" });
+    assert.ok(microwaveHans.some((hit) => hit.id === "microwave"));
+
+    const fireplace = searchSymbols(registry, { query: "fireplace" });
+    assert.ok(fireplace.some((hit) => hit.id === "fireplace"));
+
+    const fireplaceHant = searchSymbols(registry, { query: "壁爐" });
+    assert.ok(fireplaceHant.some((hit) => hit.id === "fireplace"));
+
+    const fireplaceHans = searchSymbols(registry, { query: "壁炉" });
+    assert.ok(fireplaceHans.some((hit) => hit.id === "fireplace"));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);

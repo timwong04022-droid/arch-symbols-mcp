@@ -1,5 +1,5 @@
-import { planBoxSymbol } from "./helpers.js";
-import { LW, circle, line, rect } from "../svg.js";
+import { knob, planBoxSymbol } from "./helpers.js";
+import { LW, STROKE_SECONDARY, circle, line, rect, text } from "../svg.js";
 
 export const kitchenSymbols = [
   planBoxSymbol({
@@ -138,5 +138,44 @@ export const kitchenSymbols = [
     width: 90,
     depth: 60,
     label: "PAN",
+  }),
+  planBoxSymbol({
+    id: "cupboard",
+    name: "Cupboard",
+    aliases: ["cupboard", "cabinet", "碗櫃", "碗柜", "廚櫃", "厨柜"],
+    description: "Plan-view cupboard / cabinet with paired door leaves, shelf line, and knobs.",
+    category: "kitchen",
+    width: 90,
+    depth: 40,
+    extra: (w, d) =>
+      [
+        line(0, -d / 2, 0, d / 2),
+        line(-w / 2 + 5, 0, w / 2 - 5, 0, { stroke: STROKE_SECONDARY, width: LW.thin }),
+        knob(-5, d / 2 - 6),
+        knob(5, d / 2 - 6),
+      ].join(""),
+    orientation: "Insertion at cupboard centre. Doors open toward +Y.",
+  }),
+  planBoxSymbol({
+    id: "microwave",
+    name: "Microwave oven",
+    aliases: ["microwave", "microwave oven", "微波爐", "微波炉"],
+    description: "Plan-view countertop microwave oven with door window and control panel.",
+    category: "kitchen",
+    width: 50,
+    depth: 40,
+    extra: (w, d) => {
+      const panel = Math.max(10, w * 0.26);
+      const cavityW = w - panel - 8;
+      const cavityCenterX = -panel / 2;
+      return [
+        rect(-w / 2 + 4, -d / 2 + 5, cavityW, d - 10, { sw: LW.thin, rx: 1 }),
+        text(cavityCenterX, 0, "MW", { size: Math.min(9, Math.max(6.5, Math.min(cavityW, d - 10) * 0.28)) }),
+        line(w / 2 - panel, -d / 2, w / 2 - panel, d / 2),
+        circle(w / 2 - panel / 2, -d * 0.16, 2.2, { sw: LW.thin }),
+        circle(w / 2 - panel / 2, d * 0.16, 2.2, { sw: LW.thin }),
+      ].join("");
+    },
+    orientation: "Insertion at microwave centre. Door faces +Y; controls on +X.",
   }),
 ];

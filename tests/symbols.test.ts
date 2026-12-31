@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { ParamError } from "../src/params.js";
 import { renderSymbol, SymbolRegistry } from "../src/registry.js";
 import { BUILTIN_SYMBOLS } from "../src/symbols/index.js";
 import { isWellFormedSvg } from "../src/xml.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const REQUIRED_IDS = [
   "door_single",
@@ -127,5 +132,33 @@ describe("built-in symbol library", () => {
 
     const isoCar = renderSymbol(registry, "car_iso");
     assert.match(isoCar.svg, /<ellipse /);
+  });
+
+  it("renders cupboard, microwave, and fireplace as SVG", () => {
+    const registry = new SymbolRegistry();
+    for (const id of ["cupboard", "microwave", "fireplace"]) {
+      const { svg, rendered } = renderSymbol(registry, id);
+      const check = isWellFormedSvg(svg);
+      assert.equal(check.ok, true, `${id}: ${check.reason}`);
+      assert.match(svg, /<svg/);
+      assert.match(svg, /data-units="cm"/);
+      assert.ok(rendered.dimensions_cm.width > 0);
+      assert.ok(rendered.dimensions_cm.depth > 0);
+    }
+    const mw = renderSymbol(registry, "microwave");
+    const mwText = mw.svg.match(/<text x="([^"]+)"[^>]*>MW<\/text>/);
+    assert.ok(mwText, "microwave should include an MW label");
+    assert.ok(Number(mwText[1]) < 0, `microwave MW label x=${mwText[1]} should be centered in the left window cavity`);
+  });
+
+  it("keeps README, llms.txt, and before-after preview in sync with the live built-in symbol count", () => {
+    const count = BUILTIN_SYMBOLS.length;
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    const llms = readFileSync(join(root, "llms.txt"), "utf8");
+    const beforeAfter = readFileSync(join(root, "examples", "before-after.svg"), "utf8");
+
+    assert.match(readme, new RegExp(`\\b${count}\\b`));
+    assert.match(llms, new RegExp(`Library: ${count} original built-in symbols\\.`));
+    assert.match(beforeAfter, new RegExp(`${count} parametric symbols`));
   });
 });
