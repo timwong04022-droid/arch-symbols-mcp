@@ -136,6 +136,29 @@ describe("search_symbols", () => {
     assert.ok(fireplaceHans.some((hit) => hit.id === "fireplace"));
   });
 
+  it("finds existing symbols from common Cantonese names", () => {
+    const diningTable = searchSymbols(registry, { query: "飯枱" });
+    assert.ok(diningTable.some((hit) => hit.id === "dining_table"));
+
+    const ramp = searchSymbols(registry, { query: "斜道" });
+    assert.ok(ramp.some((hit) => hit.id === "ramp"));
+
+    const bunk = searchSymbols(registry, { query: "碌架床" });
+    assert.ok(bunk.some((hit) => hit.id === "bed_bunk"));
+
+    const ovenHant = searchSymbols(registry, { query: "焗爐" });
+    assert.ok(ovenHant.some((hit) => hit.id === "wall_oven"));
+
+    const ovenHans = searchSymbols(registry, { query: "焗炉" });
+    assert.ok(ovenHans.some((hit) => hit.id === "wall_oven"));
+
+    const storageHant = searchSymbols(registry, { query: "儲物櫃" });
+    assert.ok(storageHant.some((hit) => hit.id === "cupboard" || hit.id === "pantry"));
+
+    const storageHans = searchSymbols(registry, { query: "储物柜" });
+    assert.ok(storageHans.some((hit) => hit.id === "cupboard" || hit.id === "pantry"));
+  });
+
   it("filters by category, view, and source", () => {
     const doors = searchSymbols(registry, { category: "doors", source: "builtin" });
     assert.ok(doors.length >= 6);
