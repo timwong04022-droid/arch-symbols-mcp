@@ -1,5 +1,5 @@
 import { knob, planBoxSymbol } from "./helpers.js";
-import { LW, STROKE_SECONDARY, circle, line, rect } from "../svg.js";
+import { LW, STROKE_SECONDARY, circle, line, rect, text } from "../svg.js";
 
 export const kitchenSymbols = [
   planBoxSymbol({
@@ -166,14 +166,16 @@ export const kitchenSymbols = [
     depth: 40,
     extra: (w, d) => {
       const panel = Math.max(10, w * 0.26);
+      const cavityW = w - panel - 8;
+      const cavityCenterX = -panel / 2;
       return [
-        rect(-w / 2 + 4, -d / 2 + 5, w - panel - 8, d - 10, { sw: LW.thin, rx: 1 }),
+        rect(-w / 2 + 4, -d / 2 + 5, cavityW, d - 10, { sw: LW.thin, rx: 1 }),
+        text(cavityCenterX, 0, "MW", { size: Math.min(9, Math.max(6.5, Math.min(cavityW, d - 10) * 0.28)) }),
         line(w / 2 - panel, -d / 2, w / 2 - panel, d / 2),
         circle(w / 2 - panel / 2, -d * 0.16, 2.2, { sw: LW.thin }),
         circle(w / 2 - panel / 2, d * 0.16, 2.2, { sw: LW.thin }),
       ].join("");
     },
-    label: "MW",
     orientation: "Insertion at microwave centre. Door faces +Y; controls on +X.",
   }),
 ];

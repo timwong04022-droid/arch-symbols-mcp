@@ -268,7 +268,7 @@ const beforeAfter = [
   `<svg x="592" y="98" width="480" height="346" viewBox="${mcpVb}" preserveAspectRatio="xMidYMid meet">${mcpInner}</svg>`,
   `<text x="592" y="458" font-family="IBM Plex Sans, Noto Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#18181b">• Real scale (1 SVG unit = 1 cm) &amp; Neufert default sizes (160×200 bed)</text>`,
   `<text x="592" y="478" font-family="IBM Plex Sans, Noto Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#18181b">• Auto-split wall openings, ISO 7519 lineweights, dimensions &amp; scale bar</text>`,
-  `<text x="592" y="498" font-family="IBM Plex Sans, Noto Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#18181b">• 228 parametric symbols across plan, elevation, section &amp; axonometric</text>`,
+  `<text x="592" y="498" font-family="IBM Plex Sans, Noto Sans, Helvetica, Arial, sans-serif" font-size="11.5" fill="#18181b">• ${registry.filter("builtin").length} parametric symbols across plan, elevation, section &amp; axonometric</text>`,
   `</svg>`,
 ].join("");
 
